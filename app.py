@@ -1,4 +1,4 @@
-
+from knowledge_base.rag_pipeline import run_rag_pipeline
 from flask import Flask, render_template, request, jsonify
 
 from classifier import classify_complaint
@@ -88,5 +88,24 @@ def change_ticket_status(ticket_id):
         "ticket_id": ticket_id,
         "ticket_status": new_status
     })
+
+@app.route("/generate-resolution/<int:ticket_id>", methods=["POST"])
+def generate_ticket_resolution(ticket_id):
+
+    ticket = get_ticket_by_id(ticket_id)
+
+    if ticket is None:
+        return jsonify({
+            "success": False,
+            "error": "Ticket not found."
+        }), 404
+
+    result = run_rag_pipeline(
+        complaint=ticket["complaint"],
+        category=ticket["category"]
+    )
+
+    return jsonify(result)
+
 if __name__ == "__main__":
     app.run(debug=True)

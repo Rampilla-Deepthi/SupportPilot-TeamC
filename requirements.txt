@@ -6,3 +6,5 @@ numpy
 joblib
 matplotlib
 python-dotenv
+
+groq
