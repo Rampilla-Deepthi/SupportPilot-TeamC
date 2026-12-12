@@ -1,0 +1,16 @@
+text,expected_category,baseline_prediction,augmented_prediction,baseline_correct,augmented_correct
+My broadband stops working randomly and I have to restart my router.,Network Connectivity,Network Connectivity,Network Connectivity,True,True
+I was charged more than the amount mentioned in my internet plan.,Billing & Payments,Billing & Payments,Billing & Payments,True,True
+My provider keeps adding extra charges when I use too much data.,Data Caps & Usage,Billing & Payments,Data Caps & Usage,False,True
+I have been waiting for days but customer care has not responded.,Customer Service,Billing & Payments,Customer Service,False,True
+The internet connection is unavailable in my area since yesterday.,Network Connectivity,Network Connectivity,Network Connectivity,True,True
+My broadband speed becomes extremely slow during the evening.,Internet Speed,Internet Speed,Internet Speed,True,True
+I contacted support multiple times but nobody has resolved my issue.,Customer Service,Customer Service,Customer Service,True,True
+My monthly data limit is exhausted and I am receiving additional charges.,Data Caps & Usage,Data Caps & Usage,Data Caps & Usage,True,True
+The router is connected but I cannot access any websites.,Network Connectivity,Other / Human Review,Network Connectivity,False,True
+I want to know why my latest broadband bill is higher.,Billing & Payments,Billing & Payments,Billing & Payments,True,True
+The technician did not arrive for the scheduled appointment.,Customer Service,Billing & Payments,Customer Service,False,True
+My internet disconnects whenever I attend an online meeting.,Network Connectivity,Network Connectivity,Network Connectivity,True,True
+The provider has restricted my internet usage after reaching the data limit.,Data Caps & Usage,Data Caps & Usage,Data Caps & Usage,True,True
+I have not received any response to my service complaint.,Customer Service,Other / Human Review,Customer Service,False,True
+My connection has been down for the past two days.,Network Connectivity,Network Connectivity,Network Connectivity,True,True

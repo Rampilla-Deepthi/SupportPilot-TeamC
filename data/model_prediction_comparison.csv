@@ -1,0 +1,16 @@
+Complaint,Baseline Category,Baseline Confidence,Augmented Category,Augmented Confidence,Predictions Match
+My broadband stops working randomly and I have to restart my router.,Network Connectivity,42.17,Network Connectivity,51.65,True
+I was charged more than the amount mentioned in my internet plan.,Billing & Payments,37.78,Billing & Payments,25.26,True
+My provider keeps adding extra charges when I use too much data.,Billing & Payments,40.12,Data Caps & Usage,36.89,False
+I have been waiting for days but customer care has not responded.,Billing & Payments,24.28,Customer Service,70.35,False
+The internet connection is unavailable in my area since yesterday.,Network Connectivity,47.41,Network Connectivity,80.51,True
+My broadband speed becomes extremely slow during the evening.,Internet Speed,77.74,Internet Speed,64.99,True
+I contacted support multiple times but nobody has resolved my issue.,Customer Service,33.45,Customer Service,62.57,True
+My monthly data limit is exhausted and I am receiving additional charges.,Data Caps & Usage,40.05,Data Caps & Usage,65.54,True
+The router is connected but I cannot access any websites.,Other / Human Review,31.01,Network Connectivity,36.25,False
+I want to know why my latest broadband bill is higher.,Billing & Payments,41.15,Billing & Payments,26.03,True
+The technician did not arrive for the scheduled appointment.,Billing & Payments,29.79,Customer Service,29.67,False
+My internet disconnects whenever I attend an online meeting.,Network Connectivity,33.56,Network Connectivity,37.28,True
+The provider has restricted my internet usage after reaching the data limit.,Data Caps & Usage,63.19,Data Caps & Usage,73.45,True
+I have not received any response to my service complaint.,Other / Human Review,29.49,Customer Service,48.61,False
+My connection has been down for the past two days.,Network Connectivity,39.94,Network Connectivity,53.64,True

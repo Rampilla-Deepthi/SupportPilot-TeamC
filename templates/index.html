@@ -1,0 +1,566 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SupportPilot | Telecom Support Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>SupportPilot</h2>
+            <p>Telecom Support System</p>
+        </div>
+
+        <nav>
+            <a href="/" class="active">Dashboard</a>
+            <a href="#complaintSection">Add Ticket</a>
+            <a href="#ticketsSection">Recent Tickets</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>AI-Powered Customer Support</p>
+            <small>Team C | Telecom Domain</small>
+        </div>
+    </aside>
+
+    <!-- Main Dashboard -->
+    <main class="main-content">
+
+        <header class="top-header">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Telecommunication Customer Support Overview</p>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <h2>Welcome to SupportPilot</h2>
+            <p>
+                Classify telecom complaints, identify severity and priority,
+                and monitor support tickets from one dashboard.
+            </p>
+        </section>
+
+        <!-- Dashboard Statistics -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Tickets</h3>
+                <p>{{ stats.total }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Automatically Classified</h3>
+                <p>{{ stats.auto_classified }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Human Review Required</h3>
+                <p>{{ stats.human_review }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Critical Tickets (P1)</h3>
+                <p>{{ stats.critical_tickets }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>High Priority Tickets (P2)</h3>
+                <p>{{ stats.high_priority_tickets }}</p>
+            </div>
+
+        </section>
+
+        <!-- Complaint Classification -->
+        <section class="complaint-section" id="complaintSection">
+
+            <h2>Submit Customer Complaint</h2>
+            <p>Enter a telecom-related complaint for AI classification.</p>
+
+            <form id="complaintForm">
+                <label for="complaint">Customer Complaint</label>
+
+                <textarea
+                    id="complaint"
+                    name="complaint"
+                    rows="4"
+                    placeholder="Example: My internet connection keeps disconnecting..."
+                    required
+                ></textarea>
+
+                <button type="submit" id="submitBtn">
+                    Classify Complaint
+                </button>
+            </form>
+
+            <div id="resultBox" class="result-box" style="display:none;">
+                <h3>Classification Result</h3>
+
+                <p><strong>Ticket ID:</strong> <span id="ticketId"></span></p>
+                <p><strong>Complaint:</strong> <span id="resultComplaint"></span></p>
+                <p><strong>Category:</strong> <span id="category"></span></p>
+                <p><strong>Confidence:</strong> <span id="confidence"></span></p>
+                <p><strong>Severity:</strong> <span id="severity"></span></p>
+                <p><strong>Priority:</strong> <span id="priority"></span></p>
+                <p><strong>Classification Status:</strong> <span id="status"></span></p>
+                <p><strong>Human Review:</strong> <span id="humanReview"></span></p>
+            </div>
+
+            <div id="errorBox" class="alert alert-danger mt-3" style="display:none;"></div>
+
+        </section>
+
+        <!-- Category Distribution -->
+        
+<!-- Dashboard Charts -->
+<section class="dashboard-charts">
+
+    <!-- Category Chart -->
+    <div class="chart-section">
+        <h2>Ticket Category Distribution</h2>
+        <div class="chart-container">
+            <canvas
+                id="categoryChart"
+                data-labels='{{ stats.category_counts | map(attribute="category") | list | tojson | forceescape }}'
+                data-values='{{ stats.category_counts | map(attribute="count") | list | tojson | forceescape }}'>
+            </canvas>
+        </div>
+    </div>
+
+    <!-- Severity Chart -->
+    <div class="chart-section">
+        <h2>Ticket Severity Distribution</h2>
+        <div class="chart-container">
+            <canvas
+                id="severityChart"
+                data-labels='{{ stats.severity_counts | map(attribute="severity") | list | tojson | forceescape }}'
+                data-values='{{ stats.severity_counts | map(attribute="count") | list | tojson | forceescape }}'>
+            </canvas>
+        </div>
+    </div>
+
+    <!-- Ticket Status Chart -->
+    <div class="chart-section">
+        <h2>Ticket Status Distribution</h2>
+        <div class="chart-container">
+            <canvas
+                id="ticketStatusChart"
+                data-labels='{{ stats.ticket_status_counts | map(attribute="status") | list | tojson | forceescape }}'
+                data-values='{{ stats.ticket_status_counts | map(attribute="count") | list | tojson | forceescape }}'>
+            </canvas>
+        </div>
+    </div>
+
+</section>
+
+
+        <!-- Recent Tickets -->
+        <section class="tickets-section" id="ticketsSection">
+
+            <h2>Recent Tickets</h2>
+            <p id="ticketStatusMessage" class="text-success"></p>
+
+            <!-- Search and Filters -->
+            <div class="ticket-filters">
+
+                <input
+                    type="text"
+                    id="ticketSearch"
+                    placeholder="Search by ticket ID or complaint..."
+                >
+
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="Network Connectivity">Network Connectivity</option>
+                    <option value="Billing & Payments">Billing & Payments</option>
+                    <option value="Internet Speed">Internet Speed</option>
+                    <option value="Data Caps & Usage">Data Caps & Usage</option>
+                    <option value="Customer Service">Customer Service</option>
+                    <option value="Other / Human Review">Other / Human Review</option>
+                </select>
+
+                <select id="severityFilter">
+                    <option value="">All Severities</option>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+
+                <select id="priorityFilter">
+                    <option value="">All Priorities</option>
+                    <option value="P1">P1</option>
+                    <option value="P2">P2</option>
+                    <option value="P3">P3</option>
+                    <option value="P4">P4</option>
+                </select>
+
+                <button type="button" id="resetFilters">
+                    Reset Filters
+                </button>
+
+            </div>
+
+            <!-- Scrollable Ticket Table -->
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Complaint</th>
+                            <th>Category</th>
+                            <th>Confidence</th>
+                            <th>Severity</th>
+                            <th>Priority</th>
+                            <th>Classification Status</th>
+                            <th>Ticket Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for ticket in stats.recent_tickets %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('ticket_details', ticket_id=ticket.id) }}">
+                                    #{{ ticket.id }}
+                                </a>
+                            </td>
+
+                            <td>{{ ticket.complaint }}</td>
+                            <td>{{ ticket.category }}</td>
+                            <td>{{ "%.2f"|format(ticket.confidence) }}%</td>
+                            <td>{{ ticket.severity or "N/A" }}</td>
+                            <td>{{ ticket.priority or "N/A" }}</td>
+                            <td>{{ ticket.status }}</td>
+
+                            <td>
+                                <select
+                                    class="ticket-status-select"
+                                    data-ticket-id="{{ ticket.id }}"
+                                >
+                                    {% for status in ["Open", "In Progress", "Resolved", "Escalated"] %}
+                                    <option
+                                        value="{{ status }}"
+                                        {% if ticket.ticket_status == status %}selected{% endif %}
+                                    >
+                                        {{ status }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+
+                            <td>{{ ticket.created_at }}</td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="9">No tickets available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+    // Complaint submission
+    const complaintForm = document.getElementById("complaintForm");
+
+    complaintForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const complaint = document.getElementById("complaint").value.trim();
+        const submitBtn = document.getElementById("submitBtn");
+        const resultBox = document.getElementById("resultBox");
+        const errorBox = document.getElementById("errorBox");
+
+        if (!complaint) {
+            errorBox.textContent = "Please enter a complaint.";
+            errorBox.style.display = "block";
+            resultBox.style.display = "none";
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Classifying...";
+        errorBox.style.display = "none";
+        resultBox.style.display = "none";
+
+        try {
+            const formData = new FormData();
+            formData.append("complaint", complaint);
+
+            const response = await fetch("/classify", {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.error || "Classification failed.");
+            }
+
+            document.getElementById("ticketId").textContent = result.ticket_id;
+            document.getElementById("resultComplaint").textContent = result.complaint;
+            document.getElementById("category").textContent = result.category;
+            document.getElementById("confidence").textContent = result.confidence + "%";
+            document.getElementById("severity").textContent = result.severity;
+            document.getElementById("priority").textContent = result.priority;
+            document.getElementById("status").textContent = result.status;
+
+            document.getElementById("humanReview").textContent =
+                result.requires_human_review ? "Yes" : "No";
+
+            resultBox.style.display = "block";
+
+        } catch (error) {
+            errorBox.textContent = error.message;
+            errorBox.style.display = "block";
+
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Classify Complaint";
+        }
+    });
+
+
+    // Category distribution chart
+    const chartCanvas = document.getElementById("categoryChart");
+
+    const categoryLabels = JSON.parse(chartCanvas.dataset.labels);
+    const categoryValues = JSON.parse(chartCanvas.dataset.values);
+
+    if (categoryLabels.length > 0) {
+        new Chart(chartCanvas, {
+            type: "doughnut",
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    label: "Number of Tickets",
+                    data: categoryValues,
+                    borderWidth: 2,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "right"
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ": " +
+                                    context.raw + " tickets";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // Severity distribution chart
+    const severityCanvas = document.getElementById("severityChart");
+
+    const severityLabels = JSON.parse(severityCanvas.dataset.labels);
+    const severityValues = JSON.parse(severityCanvas.dataset.values);
+
+    if (severityLabels.length > 0) {
+        new Chart(severityCanvas, {
+            type: "doughnut",
+            data: {
+                labels: severityLabels,
+                datasets: [{
+                    label: "Number of Tickets",
+                    data: severityValues,
+                    backgroundColor: [
+                        "#dc3545",
+                        "#fd7e14",
+                        "#ffc107",
+                        "#198754"
+                    ],
+                    borderWidth: 2,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "right"
+                    }
+                }
+            }
+        });
+    }
+
+// Ticket Status Distribution Chart
+const ticketStatusCanvas = document.getElementById("ticketStatusChart");
+
+const ticketStatusLabels = JSON.parse(ticketStatusCanvas.dataset.labels);
+const ticketStatusValues = JSON.parse(ticketStatusCanvas.dataset.values);
+
+new Chart(ticketStatusCanvas, {
+    type: "doughnut",
+    data: {
+        labels: ticketStatusLabels,
+        datasets: [{
+            label: "Number of Tickets",
+            data: ticketStatusValues,
+            backgroundColor: [
+                "#0d6efd",
+                "#fd7e14",
+                "#198754",
+                "#dc3545"
+            ],
+            borderWidth: 2,
+            hoverOffset: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: "bottom"
+            }
+        }
+    }
+});
+
+
+
+    // Ticket Search and Filter Functionality
+    const ticketSearch = document.getElementById("ticketSearch");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const severityFilter = document.getElementById("severityFilter");
+    const priorityFilter = document.getElementById("priorityFilter");
+    const resetFilters = document.getElementById("resetFilters");
+
+    const ticketRows = document.querySelectorAll(
+        ".tickets-section tbody tr"
+    );
+
+    function filterTickets() {
+        const searchValue = ticketSearch.value.toLowerCase().trim();
+        const selectedCategory = categoryFilter.value.toLowerCase();
+        const selectedSeverity = severityFilter.value.toLowerCase();
+        const selectedPriority = priorityFilter.value.toLowerCase();
+
+        ticketRows.forEach(row => {
+            if (row.cells.length !== 9) return;
+
+            const ticketId = row.cells[0].textContent.toLowerCase();
+            const complaint = row.cells[1].textContent.toLowerCase();
+            const category = row.cells[2].textContent.toLowerCase();
+            const severity = row.cells[4].textContent.toLowerCase();
+            const priority = row.cells[5].textContent.toLowerCase();
+
+            const matchesSearch =
+                ticketId.includes(searchValue) ||
+                complaint.includes(searchValue);
+
+            const matchesCategory =
+                !selectedCategory || category === selectedCategory;
+
+            const matchesSeverity =
+                !selectedSeverity || severity === selectedSeverity;
+
+            const matchesPriority =
+                !selectedPriority || priority === selectedPriority;
+
+            row.style.display =
+                matchesSearch &&
+                matchesCategory &&
+                matchesSeverity &&
+                matchesPriority ? "" : "none";
+        });
+    }
+
+    ticketSearch.addEventListener("input", filterTickets);
+    categoryFilter.addEventListener("change", filterTickets);
+    severityFilter.addEventListener("change", filterTickets);
+    priorityFilter.addEventListener("change", filterTickets);
+
+    resetFilters.addEventListener("click", function() {
+        ticketSearch.value = "";
+        categoryFilter.value = "";
+        severityFilter.value = "";
+        priorityFilter.value = "";
+        filterTickets();
+    });
+
+
+    // Ticket Status Management
+    document.querySelectorAll(".ticket-status-select").forEach(select => {
+        select.addEventListener("change", async function() {
+            const ticketId = this.dataset.ticketId;
+            const newStatus = this.value;
+            const previousStatus = this.dataset.previousStatus || "Open";
+            const message = document.getElementById("ticketStatusMessage");
+
+            const formData = new FormData();
+            formData.append("ticket_status", newStatus);
+
+            this.disabled = true;
+
+            try {
+                const response = await fetch(
+                    `/update-ticket-status/${ticketId}`,
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.error || "Status update failed.");
+                }
+
+                this.dataset.previousStatus = newStatus;
+
+                message.textContent =
+                    `Ticket #${ticketId} status updated to ${newStatus}.`;
+
+            } catch (error) {
+                this.value = previousStatus;
+                message.textContent = error.message;
+                message.className = "text-danger";
+
+            } finally {
+                this.disabled = false;
+            }
+        });
+
+        select.dataset.previousStatus = select.value;
+    });
+
+</script>
+
+</body>
+</html>
+

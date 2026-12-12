@@ -1,0 +1,56 @@
+text,category,source
+"My monthly data allowance has been exhausted before the end of the month",Data Caps & Usage,manual
+"I am being charged extra for exceeding my internet data limit",Data Caps & Usage,manual
+"Why is my broadband usage restricted after reaching a certain limit",Data Caps & Usage,manual
+"My internet provider keeps charging overage fees for data consumption",Data Caps & Usage,manual
+"I have reached my monthly broadband data limit",Data Caps & Usage,manual
+"My internet plan has an unexpected data restriction",Data Caps & Usage,manual
+"Additional charges appeared after I crossed my data allowance",Data Caps & Usage,manual
+"My provider reduced my internet access after I used too much data",Data Caps & Usage,manual
+"I want to understand the extra charges for exceeding my data quota",Data Caps & Usage,manual
+"My monthly internet usage limit is too restrictive",Data Caps & Usage,manual
+"I am charged for every extra gigabyte of internet usage",Data Caps & Usage,manual
+"My broadband plan has a monthly download limit",Data Caps & Usage,manual
+"Why am I paying additional fees for going over my data allowance",Data Caps & Usage,manual
+"My internet provider has restricted my data consumption",Data Caps & Usage,manual
+"I received an overage charge for exceeding my monthly internet quota",Data Caps & Usage,manual
+"My internet provider has not responded to my support request",Customer Service,manual
+"I have contacted customer care several times but nobody has helped me",Customer Service,manual
+"The support agent was unable to resolve my broadband complaint",Customer Service,manual
+"I have been waiting for a customer service representative for hours",Customer Service,manual
+"My complaint has been closed without providing a solution",Customer Service,manual
+"Customer support keeps transferring my call without resolving the issue",Customer Service,manual
+"I cannot get through to the internet provider's helpline",Customer Service,manual
+"The technician never arrived for the scheduled service appointment",Customer Service,manual
+"I have received no response to my repeated service complaints",Customer Service,manual
+"The customer care team provided incorrect information about my plan",Customer Service,manual
+"I want to escalate my unresolved broadband service complaint",Customer Service,manual
+"The support representative was rude and refused to assist me",Customer Service,manual
+"I have been trying to cancel my internet subscription but support is not helping",Customer Service,manual
+"My service request has been pending for several days without an update",Customer Service,manual
+"The provider keeps closing my complaints without fixing the problem",Customer Service,manual
+"I cannot reach a customer care agent regarding my internet issue",Customer Service,manual
+"The helpline disconnected my call before my complaint was addressed",Customer Service,manual
+"I have received no update from support about my reported issue",Customer Service,manual
+"Customer care has failed to provide the assistance I requested",Customer Service,manual
+"My repeated requests for technical assistance have been ignored",Customer Service,manual
+"My home broadband connection keeps dropping throughout the day",Network Connectivity,manual
+"I have completely lost my internet connection",Network Connectivity,manual
+"My router shows connected but there is no internet access",Network Connectivity,manual
+"The internet service has been unavailable since this morning",Network Connectivity,manual
+"My broadband connection disconnects every few minutes",Network Connectivity,manual
+"There is a complete internet outage in my area",Network Connectivity,manual
+"I cannot connect any of my devices to the home WiFi",Network Connectivity,manual
+"My internet connection frequently stops working without warning",Network Connectivity,manual
+"The broadband service is interrupted several times every day",Network Connectivity,manual
+"My modem keeps losing its connection to the network",Network Connectivity,manual
+"There has been no internet connectivity for two days",Network Connectivity,manual
+"My WiFi connection keeps disconnecting from all devices",Network Connectivity,manual
+"The internet connection is unstable even when the router is on",Network Connectivity,manual
+"My broadband service went offline unexpectedly",Network Connectivity,manual
+"There is no network connection at my home",Network Connectivity,manual
+"The internet keeps going offline during video calls",Network Connectivity,manual
+"My connection drops whenever multiple devices are connected",Network Connectivity,manual
+"The service outage has not been restored in my neighborhood",Network Connectivity,manual
+"My broadband modem cannot establish a network connection",Network Connectivity,manual
+"I am unable to access the internet because the connection is down",Network Connectivity,manual
