@@ -1,288 +1,284 @@
-
+from pathlib import Path
+import re
 import pandas as pd
 
-# ==========================================
-# 1. LOAD ORIGINAL DATASET
-# ==========================================
+RAW_DATA_PATH = Path("data/Comcast.csv")
+CLEANED_DATA_PATH = Path("data/Comcast_cleaned.csv")
+ML_DATA_PATH = Path("data/telecom_ml_dataset.csv")
 
-df = pd.read_csv("data/Comcast.csv")
+CATEGORY_RULES = [
+    (
+        "Data Caps & Usage",
+        [
+            "data cap",
+            "usage cap",
+            "data limit",
+            "download cap",
+            "data usage",
+            "data allowance",
+            "bandwidth cap",
+            "overage",
+            "data internet usage",
+            "usage",
+        ],
+    ),
+    (
+        "Billing & Payments",
+        [
+            "bill",
+            "billing",
+            "payment",
+            "pmts",
+            "charge",
+            "overbill",
+            "refund",
+            "fee",
+            "price",
+            "pricing",
+            "rate",
+            "overpay",
+            "over payment",
+            "over paying",
+            "overpaying",
+            "cost",
+            "monthly bill",
+            "double-billing",
+            "double billing",
+            "owes",
+            "owed",
+            "credit",
+            "rental",
+            "rent",
+            "not getting what i am paying",
+            "added service",
+            "unauthorized",
+            "collections agency",
+            "forced bundling",
+            "bundle services",
+            "bundling",
+            "advertised price",
+            "changed my account plan",
+            "setup stuff",
+            "things we didn't order",
+        ],
+    ),
+    (
+        "Internet Speed",
+        [
+            "slow",
+            "speed",
+            "throttl",
+            "bandwidth",
+            "poor internet",
+            "promised speeds",
+        ],
+    ),
+    (
+        "Network Connectivity",
+        [
+            "outage",
+            "disconnect",
+            "no internet",
+            "no service",
+            "not working",
+            "connectivity",
+            "connection",
+            "internet down",
+            "intermittent",
+            "interruption",
+            "disruption",
+            "freezes up",
+            "unavailable",
+            "availability",
+            "broadband",
+            "degraded service",
+            "failure to provide service",
+            "failure to deliver service",
+            "spotty",
+            "lack of service",
+            "without service",
+            "failure to supply",
+            "internet out",
+            "refuses service",
+            "disrupted internet service",
+            "service that didn't work",
+            "connecting the service",
+        ],
+    ),
+    (
+        "Customer Service",
+        [
+            "customer service",
+            "customer support",
+            "support",
+            "agent",
+            "representative",
+            "troubleshoot",
+            "waiting time",
+            "waiting times",
+            "never resolved",
+            "unable to cancel",
+            "refuses to cancel",
+            "cancel my service",
+            "poor treatment",
+            "schedule a future service stoppage",
+            "written notice of termination",
+            "refusal to recognize",
+        ],
+    ),
+]
 
-print("Original Dataset Loaded Successfully!")
-print("Dataset Shape:", df.shape)
+
+def _compile_rules(rules: list[tuple[str, list[str]]]) -> list[tuple[str, list[re.Pattern]]]:
+    compiled = []
+    for category, keywords in rules:
+        patterns = []
+        seen = set()
+        for kw in keywords:
+            norm_kw = re.sub(r"\s+", " ", kw.strip().lower())
+            if not norm_kw or norm_kw in seen:
+                continue
+            seen.add(norm_kw)
+            escaped = re.escape(norm_kw)
+            patterns.append(re.compile(rf"(?<!\w){escaped}(?!\w)"))
+        compiled.append((category, patterns))
+    return compiled
 
 
-# ==========================================
-# 2. COMPLAINT CATEGORY CLASSIFICATION
-# ==========================================
+COMPILED_RULES = _compile_rules(CATEGORY_RULES)
 
-def classify_complaint(text):
 
-    text = str(text).lower().strip()
+def _normalize_complaint(value) -> str:
+    if pd.isna(value):
+        return ""
+    text = str(value).lower().strip()
+    return re.sub(r"\s+", " ", text)
 
-    # 1. Data Caps and Usage
-    if any(word in text for word in [
-        "data cap", "data caps", "usage cap",
-        "usage caps", "data limit", "data limits",
-        "download cap", "download caps",
-        "data usage", "data allowance",
-        "bandwidth cap", "overage",
-        "data internet usage", "usage"
-    ]):
-        return "Data Caps & Usage"
 
-    # 2. Billing and Payments
-    elif any(word in text for word in [
-        "bill", "billing", "payment", "pmts",
-        "charge", "overbill", "refund",
-        "fee", "price", "pricing", "rate",
-        "overpay", "over payment", "cost",
-        "monthly bill", "double-billing",
-        "double billing", "owes", "owed",
-        "credit", "rental", "rent",
-        "not getting what i am paying",
-        "added service", "unauthorized",
-        "over paying", "overpaying",
-        "collections agency", "forced bundling",
-        "bundle services", "bundling",
-        "advertised price", "changed my account plan",
-        "setup stuff", "things we didn't order"
-    ]):
-        return "Billing & Payments"
-
-    # 3. Internet Speed
-    elif any(word in text for word in [
-        "slow", "speed", "throttl",
-        "bandwidth", "poor internet",
-        "promised speeds"
-    ]):
-        return "Internet Speed"
-
-    # 4. Network Connectivity
-    elif any(word in text for word in [
-        "outage", "disconnect", "no internet",
-        "no service", "not working",
-        "connectivity", "connection",
-        "internet down", "intermittent",
-        "interruption", "disruption",
-        "freezes up", "unavailable",
-        "availability", "broadband",
-        "degraded service", "failure to provide service",
-        "failure to deliver service", "spotty",
-        "lack of service", "without service",
-        "failure to supply", "internet out",
-        "refuses service", "disrupted internet service",
-        "service that didn't work",
-        "connecting the service"
-    ]):
-        return "Network Connectivity"
-
-    # 5. Customer Service
-    elif any(word in text for word in [
-        "customer service", "customer support",
-        "support", "agent", "representative",
-        "troubleshoot", "waiting time",
-        "waiting times", "never resolved",
-        "unable to cancel", "refuses to cancel",
-        "cancel my service", "poor treatment",
-        "schedule a future service stoppage",
-        "written notice of termination",
-        "refusal to recognize"
-    ]):
-        return "Customer Service"
-
-    # 6. Other / Human Review
-    else:
+def classify_complaint(text) -> str:
+    normalized = _normalize_complaint(text)
+    if not normalized:
         return "Other / Human Review"
 
+    for category, patterns in COMPILED_RULES:
+        if any(pattern.search(normalized) for pattern in patterns):
+            return category
 
-# Apply classification rules
-df["Category"] = df["Customer Complaint"].apply(
-    classify_complaint
-)
-
-
-# ==========================================
-# 3. CATEGORY DISTRIBUTION
-# ==========================================
-
-print("\n========== CATEGORY DISTRIBUTION ==========")
-
-print(df["Category"].value_counts())
-
-print("\n========== CATEGORY PERCENTAGES ==========")
-
-print(
-    (df["Category"].value_counts(normalize=True) * 100)
-    .round(2)
-)
+    return "Other / Human Review"
 
 
-# ==========================================
-# 4. SAMPLE COMPLAINTS BY CATEGORY
-# ==========================================
+def run_pipeline(
+    raw_path: Path = RAW_DATA_PATH,
+    cleaned_path: Path = CLEANED_DATA_PATH,
+    ml_path: Path = ML_DATA_PATH,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    if not raw_path.exists():
+        raise FileNotFoundError(f"Original dataset not found at: {raw_path.resolve()}")
 
-print("\n========== SAMPLE COMPLAINTS ==========")
+    df = pd.read_csv(raw_path)
+    required_cols = {"Customer Complaint"}
+    missing_cols = required_cols - set(df.columns)
+    if missing_cols:
+        raise KeyError(f"Missing required columns: {sorted(missing_cols)}")
 
-for category in df["Category"].unique():
+    print("Original Dataset Loaded Successfully!")
+    print(f"Dataset Shape: {df.shape}")
 
-    print(f"\n--- {category} ---")
+    df = df.copy()
+    df["Category"] = df["Customer Complaint"].apply(classify_complaint)
 
-    samples = df[df["Category"] == category]
+    print("\n========== CATEGORY DISTRIBUTION ==========")
+    print(df["Category"].value_counts().to_string())
 
-    for complaint in samples["Customer Complaint"].head(10):
-        print("-", complaint)
+    print("\n========== CATEGORY PERCENTAGES ==========")
+    print((df["Category"].value_counts(normalize=True) * 100).round(2).to_string())
+
+    print("\n========== SAMPLE COMPLAINTS ==========")
+    for category in df["Category"].unique():
+        print(f"\n--- {category} ---")
+        samples = df.loc[df["Category"] == category, "Customer Complaint"].dropna().head(10)
+        for complaint in samples:
+            print(f"- {complaint}")
+
+    print("\n========== DATASET QUALITY CHECK ==========")
+    print("\nOriginal Dataset Shape:")
+    print(df.shape)
+
+    print("\nMissing Values:")
+    print(df.isnull().sum().to_string())
+
+    print("\nExact Duplicate Rows:")
+    print(int(df.duplicated().sum()))
+
+    print("\nDuplicate Complaint Texts:")
+    print(int(df["Customer Complaint"].duplicated().sum()))
+
+    empty_count = int(
+        df["Customer Complaint"]
+        .dropna()
+        .astype(str)
+        .str.strip()
+        .eq("")
+        .sum()
+    )
+    print("\nEmpty Complaint Texts:")
+    print(empty_count)
+
+    print("\nComplaint Text Length Statistics:")
+    print(df["Customer Complaint"].dropna().astype(str).str.len().describe().to_string())
+
+    print("\n========== REPEATED COMPLAINT EXAMPLES ==========")
+    duplicates = df[df["Customer Complaint"].notna() & df["Customer Complaint"].duplicated(keep=False)]
+    preview_cols = [col for col in ["Ticket #", "Customer Complaint", "Status"] if col in duplicates.columns]
+    if preview_cols and not duplicates.empty:
+        print(duplicates[preview_cols].head(20).to_string(index=False))
+    else:
+        print("No repeated complaints or preview columns found.")
+
+    print("\n========== DATASET CLEANING ==========")
+    cleaned_df = df.copy()
+    cleaned_df["Customer Complaint"] = cleaned_df["Customer Complaint"].apply(_normalize_complaint)
+    cleaned_df["Category"] = cleaned_df["Category"].astype(str).str.strip()
+
+    for out_path in (cleaned_path, ml_path):
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    cleaned_df.to_csv(cleaned_path, index=False)
+    print("\nDataset cleaning completed!")
+    print(f"Original records: {len(df)}")
+    print(f"Cleaned records : {len(cleaned_df)}")
+    print(f"Cleaned Dataset Shape: {cleaned_df.shape}")
+    print(f"Saved file: {cleaned_path.resolve()}")
+
+    print("\n========== VERIFY CLEANED DATASET ==========")
+    print("Cleaned file loaded successfully!")
+    print(f"Shape: {cleaned_df.shape}")
+    print("\nFirst 5 cleaned complaints:")
+    print(cleaned_df[["Customer Complaint", "Category"]].head().to_string())
+    print("\nCategory counts:")
+    print(cleaned_df["Category"].value_counts().to_string())
+
+    print("\n========== PREPARING ML DATASET ==========")
+    ml_df = cleaned_df[["Customer Complaint", "Category"]].rename(
+        columns={"Customer Complaint": "text", "Category": "category"}
+    )
+    ml_df = ml_df.dropna(subset=["text", "category"]).copy()
+    ml_df["text"] = ml_df["text"].astype(str).str.strip()
+    ml_df["category"] = ml_df["category"].astype(str).str.strip()
+    ml_df = ml_df[(ml_df["text"] != "") & (ml_df["category"] != "")].reset_index(drop=True)
+
+    ml_df.to_csv(ml_path, index=False)
+    print("ML dataset prepared successfully!")
+    print(f"Shape: {ml_df.shape}")
+    print(f"Columns: {ml_df.columns.tolist()}")
+    print("\nCategory distribution:")
+    print(ml_df["category"].value_counts().to_string())
+    print("\nFirst 5 rows:")
+    print(ml_df.head().to_string())
+    print(f"\nSaved: {ml_path.resolve()}")
+
+    return cleaned_df, ml_df
 
 
-# ==========================================
-# 5. DATASET QUALITY CHECK
-# ==========================================
-
-print("\n========== DATASET QUALITY CHECK ==========")
-
-print("\nOriginal Dataset Shape:")
-print(df.shape)
-
-print("\nMissing Values:")
-print(df.isnull().sum())
-
-print("\nExact Duplicate Rows:")
-print(df.duplicated().sum())
-
-print("\nDuplicate Complaint Texts:")
-print(df["Customer Complaint"].duplicated().sum())
-
-print("\nEmpty Complaint Texts:")
-
-print(
-    df["Customer Complaint"]
-    .astype(str)
-    .str.strip()
-    .eq("")
-    .sum()
-)
-
-print("\nComplaint Text Length Statistics:")
-
-print(
-    df["Customer Complaint"]
-    .astype(str)
-    .str.len()
-    .describe()
-)
-
-
-# ==========================================
-# 6. INSPECT REPEATED COMPLAINTS
-# ==========================================
-
-print("\n========== REPEATED COMPLAINT EXAMPLES ==========")
-
-duplicates = df[
-    df["Customer Complaint"].duplicated(keep=False)
-]
-
-print(
-    duplicates[
-        ["Ticket #", "Customer Complaint", "Status"]
-    ].head(20).to_string(index=False)
-)
-
-
-
-# ==========================================
-# 7. CLEAN THE DATASET
-# ==========================================
-
-print("\n========== DATASET CLEANING ==========")
-
-# Create a separate copy
-cleaned_df = df.copy()
-
-# Normalize complaint text
-cleaned_df["Customer Complaint"] = (
-    cleaned_df["Customer Complaint"]
-    .astype(str)
-    .str.lower()
-    .str.strip()
-    .str.replace(r"\s+", " ", regex=True)
-)
-
-# Normalize category text
-cleaned_df["Category"] = (
-    cleaned_df["Category"]
-    .astype(str)
-    .str.strip()
-)
-
-# Save cleaned dataset
-cleaned_df.to_csv(
-    "data/Comcast_cleaned.csv",
-    index=False
-)
-
-print("\nDataset cleaning completed!")
-
-print("Original records:", len(df))
-print("Cleaned records:", len(cleaned_df))
-
-print("\nCleaned Dataset Shape:")
-print(cleaned_df.shape)
-
-print("\nSaved file: data/Comcast_cleaned.csv")
-# ==========================================
-# 8. VERIFY CLEANED DATASET
-# ==========================================
-
-print("\n========== VERIFY CLEANED DATASET ==========")
-
-cleaned_check = pd.read_csv("data/Comcast_cleaned.csv")
-
-print("Cleaned file loaded successfully!")
-print("Shape:", cleaned_check.shape)
-
-print("\nFirst 5 cleaned complaints:")
-print(cleaned_check[["Customer Complaint", "Category"]].head())
-
-print("\nCategory counts:")
-print(cleaned_check["Category"].value_counts())
-# ==========================================
-# 9. PREPARE ML DATASET
-# ==========================================
-
-print("\n========== PREPARING ML DATASET ==========")
-
-ml_df = cleaned_check[[
-    "Customer Complaint",
-    "Category"
-]].copy()
-
-# Rename columns for easier ML processing
-ml_df.columns = ["text", "category"]
-
-# Remove any empty text or category rows
-ml_df = ml_df.dropna(subset=["text", "category"])
-
-ml_df["text"] = ml_df["text"].astype(str).str.strip()
-ml_df["category"] = ml_df["category"].astype(str).str.strip()
-
-ml_df = ml_df[
-    (ml_df["text"] != "") &
-    (ml_df["category"] != "")
-]
-
-# Save model-specific dataset
-ml_df.to_csv("data/telecom_ml_dataset.csv", index=False)
-
-print("ML dataset prepared successfully!")
-print("Shape:", ml_df.shape)
-
-print("\nColumns:")
-print(ml_df.columns.tolist())
-
-print("\nCategory distribution:")
-print(ml_df["category"].value_counts())
-
-print("\nFirst 5 rows:")
-print(ml_df.head())
-
-print("\nSaved: data/telecom_ml_dataset.csv")
+if __name__ == "__main__":
+    run_pipeline()

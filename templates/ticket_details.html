@@ -83,6 +83,32 @@
                 {{ "Yes" if ticket.requires_human_review else "No" }}
             </p>
 
+            <hr>
+            <h3>Milestone 3 - Multi-Agent Resolution</h3>
+            <p><strong>Diagnosis:</strong> {{ ticket.diagnosis or "N/A" }}</p>
+            <p><strong>Knowledge Article:</strong> {{ ticket.knowledge_article or "N/A" }}</p>
+            <p><strong>Resolution Confidence:</strong> {{ ticket.workflow_confidence if ticket.workflow_confidence is not none else "N/A" }}{% if ticket.workflow_confidence is not none %}%{% endif %}</p>
+            <p><strong>Workflow Decision:</strong> {{ ticket.workflow_status or "N/A" }}</p>
+
+            {% if ticket.resolution_steps_list %}
+            <h4>Suggested Resolution Steps</h4>
+            <ol>
+                {% for step in ticket.resolution_steps_list %}
+                <li>{{ step }}</li>
+                {% endfor %}
+            </ol>
+            {% endif %}
+
+            <h4>Integrations</h4>
+            <p><strong>Jira:</strong>
+                {% if ticket.jira_url %}
+                    <a href="{{ ticket.jira_url }}" target="_blank" rel="noopener">{{ ticket.jira_key }}</a>
+                {% else %}
+                    {{ ticket.jira_message or "Not required" }}
+                {% endif %}
+            </p>
+            <p><strong>Email:</strong> {{ ticket.email_status or "Not applicable" }} — {{ ticket.email_message or "" }}</p>
+
             <p>
                 <strong>Submitted Date:</strong>
                 {{ ticket.created_at }}

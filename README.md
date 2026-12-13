@@ -1,188 +1,128 @@
-# SupportPilot – AI-Powered Customer Support Platform
+# SupportPilot – AI-Powered Telecom Support Platform
 
-**Milestone 1 | Telecom Domain | Team C**
+**Milestone 3 | Multi-Agent Workflows & Integrations | Team C**
 
-SupportPilot is an AI-powered customer support prototype designed for the telecommunications sector. It helps classify customer complaints, identify severity and priority, and manage support tickets through a centralized dashboard.
+SupportPilot classifies telecom complaints, evaluates severity and priority, coordinates specialized agents to generate troubleshooting guidance, validates resolution confidence, and routes low-confidence tickets for human support.
 
-## Project Overview
+## Milestone 3 features
 
-Telecom customers frequently experience problems such as network interruptions, slow internet, billing issues and data usage concerns. SupportPilot aims to make complaint handling more organized by using machine learning and automated ticket management.
+- **Diagnosis Agent:** Uses the existing telecom classifier's category and confidence to produce a structured diagnosis.
+- **Retrieval Agent:** Searches a JSON knowledge base with TF-IDF and cosine similarity.
+- **Resolution Agent:** Converts the matched knowledge article into a contextual response and ordered troubleshooting steps.
+- **Validation Agent:** Calculates resolution confidence using diagnosis confidence (40%), retrieval similarity (40%), and resolution completeness (20%).
+- **Escalation Agent:** Sends cases below the 70% resolution-confidence threshold to Jira.
+- **Jira integration:** Creates an issue with the complaint, diagnosis, knowledge article, resolution steps, confidence and mapped priority.
+- **Email automation:** Sends the generated resolution and confidence to the customer for auto-resolved tickets when an email address is supplied.
+- **Dashboard:** Displays agent output, workflow decision, suggested steps and Jira/email integration results.
+- **Ticket history:** Stores workflow and integration outcomes in SQLite and shows them on each ticket's detail page.
 
-## Key Features
+> Integrations are optional for local development. If credentials are not configured, the workflow still runs and reports that the external integration needs setup; it does not pretend an email or Jira issue was created.
 
-- **AI Complaint Classification:** Uses TF-IDF and Logistic Regression to categorize customer complaints.
-- **Confidence-Based Review:** Flags predictions below the 70% confidence threshold for human review.
-- **Severity Analysis:** Uses keyword-based rules to identify complaint severity.
-- **Priority Assignment:** Maps severity levels to P1, P2, P3 and P4 priorities.
-- **Ticket Management:** Stores tickets in an SQLite database.
-- **Dashboard:** Displays ticket statistics and category, severity and status charts.
-- **Ticket Details:** Allows users to view individual ticket information.
-- **Search and Filters:** Helps locate tickets using complaint text, category, severity and priority.
-- **Status Management:** Supports Open, In Progress, Resolved and Escalated ticket statuses.
-
-## Technology Stack
+## Technology stack
 
 | Component | Technology |
 |---|---|
-| Programming Language | Python |
-| Backend | Flask |
-| Machine Learning | Scikit-learn |
-| Text Processing | TF-IDF |
-| Classification Algorithm | Logistic Regression |
+| Backend | Python, Flask |
+| Complaint classification | Scikit-learn, TF-IDF, Logistic Regression model |
+| Knowledge retrieval | TF-IDF, cosine similarity |
+| Multi-agent architecture | Python classes |
 | Database | SQLite |
-| Data Processing | Pandas, NumPy |
-| Model Storage | Joblib |
+| Jira | Jira Cloud REST API v3 |
+| Email | SMTP |
 | Frontend | HTML, CSS, Bootstrap, JavaScript |
 | Charts | Chart.js |
 
-## Dataset
-
-This project uses the Comcast Telecom Consumer Complaints dataset obtained from Kaggle.
-
-- Original dataset size: 2,224 complaints.
-- Complaint text is used for classification.
-- Complaint categories are assigned using keyword-based rules.
-- Supplementary examples were added to improve representation of underrepresented categories.
-
-### Classification Categories
-
-1. Network Connectivity
-2. Billing & Payments
-3. Internet Speed
-4. Data Caps & Usage
-5. Customer Service
-6. Other / Human Review
-
-**Dataset limitation:** The original dataset does not contain verified complaint-category or severity labels. Therefore, keyword-generated categories are used for training, and severity and priority are determined using heuristic rules.
-
-## Model Evaluation
-
-The baseline and augmented models were evaluated using a held-out test set.
-
-| Metric | Baseline | Augmented |
-|---|---:|---:|
-| Accuracy | 86.97% | 87.19% |
-| Macro F1-score | 0.8279 | 0.8317 |
-
-The augmented model also achieved 100% accuracy on a small set of 15 manually labelled examples. This is an exploratory result, not evidence of production-level accuracy.
-
-## Severity and Priority Mapping
-
-| Severity | Priority |
-|---|---|
-| Critical | P1 |
-| High | P2 |
-| Medium | P3 |
-| Low | P4 |
-
-Severity is currently determined through keyword-based rules rather than a separately trained severity model.
-
-## Project Structure
+## Project structure
 
 ```text
-SupportPilot-TeamC/
-│
+SupportPilot/
 ├── app.py
+├── agents.py
 ├── classifier.py
-├── database.py
 ├── severity.py
-├── train_model.py
-├── train_classifier.py
-│
+├── database.py
+├── jira_service.py
+├── email_service.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
 ├── data/
-│   ├── Comcast.csv
-│   ├── Comcast_cleaned.csv
-│   ├── telecom_ml_dataset.csv
-│   └── telecom_supplementary_examples.csv
-│
 ├── models/
-│   ├── telecom_classifier.pkl
-│   ├── telecom_classifier_baseline.pkl
 │   └── telecom_classifier_augmented.pkl
-│
+├── knowledge_base/
+│   └── knowledge.json
 ├── templates/
 │   ├── index.html
 │   └── ticket_details.html
-│
-├── static/
-│   └── css/
-│       └── style.css
-│
-├── requirements.txt
-└── README.md
+└── static/
+    └── css/
+        └── style.css
 ```
 
-## Installation and Setup
+## Setup
 
-### 1. Clone the repository
+1. Create and activate a virtual environment:
 
-```bash
-git clone https://github.com/Rampilla-Deepthi/SupportPilot-TeamC.git
-cd SupportPilot-TeamC
-```
+   ```bash
+   python -m venv .venv
+   # Windows
+   .venv\Scripts\activate
+   # macOS/Linux
+   source .venv/bin/activate
+   ```
 
-### 2. Create a virtual environment
+2. Install dependencies:
 
-```bash
-python -m venv .venv
-```
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-### 3. Activate the environment
+3. Ensure the trained classifier exists at `models/telecom_classifier_augmented.pkl`.
 
-**Windows:**
+4. Copy `.env.example` to `.env` and enter the credentials for the integrations you want to enable. Keep `.env` private and never commit real credentials.
 
-```bash
-.venv\Scripts\activate
-```
+5. Start the application:
 
-### 4. Install dependencies
+   ```bash
+   python app.py
+   ```
 
-```bash
-pip install -r requirements.txt
-```
+6. Open `http://127.0.0.1:5000`.
 
-### 5. Run the application
+## Workflow
 
-```bash
-python app.py
-```
+1. A customer submits a telecom complaint and optionally provides an email address.
+2. The existing classifier predicts a category and classification confidence. Severity and priority are calculated by the existing severity rules.
+3. The Diagnosis Agent structures the predicted category and confidence.
+4. The Retrieval Agent finds the closest article in `knowledge_base/knowledge.json`.
+5. The Resolution Agent generates a response and step-by-step troubleshooting instructions.
+6. The Validation Agent computes:
 
-### 6. Open the dashboard
+   `confidence = (diagnosis × 0.40 + retrieval similarity × 0.40 + completeness × 0.20) × 100`
 
-Visit:
+7. If resolution confidence is **70% or higher**, the ticket is marked Resolved and an email is sent if a recipient and SMTP credentials are available.
+8. If confidence is **below 70%**, the ticket is marked Escalated and a Jira issue is created if Jira credentials are available.
+9. Ticket, workflow, and integration results are saved to SQLite.
 
-```text
-http://127.0.0.1:5000
-```
+## Configuration
 
-The application loads the trained classifier from the `models/` directory. The trained model files should be present before starting the application.
+### Jira
 
-## Current Project Scope
+Create a Jira API token and configure `JIRA_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`, and `JIRA_PROJECT_KEY` in `.env`. The Jira account must have permission to create issues in that project. Priority names must exist in the Jira project.
 
-Milestone 1 currently includes:
+### Email
 
-- Telecom complaint classification.
-- Confidence-based human review.
-- Rule-based severity and priority assignment.
-- Flask web application.
-- SQLite ticket storage.
-- Dashboard analytics.
-- Ticket search, filtering and status updates.
+Configure SMTP host, port, sender email, and password in `.env`. For Gmail, use an app password when two-step verification is enabled. The customer email is supplied in the ticket form. Emails are sent only for auto-resolved tickets.
 
-Advanced diagnosis, knowledge-base retrieval, automated resolution, Jira integration and email notifications are planned extensions and are not part of the currently implemented Milestone 1 functionality.
+## Existing project components
 
-## Future Enhancements
+The existing telecom classifier, severity rules, dashboard analytics, ticket search/filtering, SQLite ticket records, and ticket-status management are retained. The original database is migrated automatically with the Milestone 3 workflow columns.
 
-- Knowledge-base-based solution retrieval.
-- AI-powered complaint diagnosis.
-- Automated ticket resolution.
-- Jira integration for escalated tickets.
-- Email notifications.
-- Improved classification using manually verified training data.
+## Important limitations
 
----
+- Diagnosis confidence is inherited from the existing trained classifier; it is not an independent LLM diagnosis.
+- Knowledge retrieval is local TF-IDF/cosine similarity, not a hosted vector database or generative RAG service.
+- Resolution text is assembled from the matched knowledge article; it is not generated by a hosted generative model.
+- The validation score is a heuristic confidence score and should not be interpreted as a calibrated probability of successful resolution.
+- Jira and SMTP actions require valid external credentials and network access.
 
-**Project:** SupportPilot – AI-Powered Customer Support Platform  
-**Domain:** Telecommunications  
-**Milestone:** 1  
-**Team:** Team C

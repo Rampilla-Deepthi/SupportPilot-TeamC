@@ -39,7 +39,7 @@
 
         <header class="top-header">
             <div>
-                <h1>Dashboard</h1>
+                <h1>SupportPilot · Milestone 3</h1>
                 <p>Telecommunication Customer Support Overview</p>
             </div>
         </header>
@@ -47,8 +47,8 @@
         <section class="welcome-section">
             <h2>Welcome to SupportPilot</h2>
             <p>
-                Classify telecom complaints, identify severity and priority,
-                and monitor support tickets from one dashboard.
+                Classify telecom complaints, coordinate specialized resolution agents,
+                validate confidence, and escalate unresolved cases through Jira.
             </p>
         </section>
 
@@ -82,6 +82,21 @@
 
         </section>
 
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>Multi-Agent Architecture</h3>
+                <p>Diagnosis · Retrieval · Resolution · Validation</p>
+            </div>
+            <div class="stat-card">
+                <h3>Jira Integration</h3>
+                <p>{{ "Configured" if jira_configured else "Setup required" }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Email Automation</h3>
+                <p>{{ "Configured" if email_configured else "Setup required" }}</p>
+            </div>
+        </section>
+
         <!-- Complaint Classification -->
         <section class="complaint-section" id="complaintSection">
 
@@ -99,6 +114,10 @@
                     required
                 ></textarea>
 
+                <label for="userEmail">Email Address (optional)</label>
+                <input type="email" id="userEmail" name="email"
+                       placeholder="you@example.com" autocomplete="email">
+
                 <button type="submit" id="submitBtn">
                     Classify Complaint
                 </button>
@@ -115,6 +134,20 @@
                 <p><strong>Priority:</strong> <span id="priority"></span></p>
                 <p><strong>Classification Status:</strong> <span id="status"></span></p>
                 <p><strong>Human Review:</strong> <span id="humanReview"></span></p>
+                <hr>
+                <h4>Multi-Agent Workflow</h4>
+                <p><strong>Diagnosis:</strong> <span id="agentDiagnosis"></span></p>
+                <p><strong>Knowledge Article:</strong> <span id="knowledgeArticle"></span></p>
+                <p><strong>Retrieval Similarity:</strong> <span id="retrievalSimilarity"></span></p>
+                <p><strong>Resolution Confidence:</strong> <span id="workflowConfidence"></span></p>
+                <p><strong>Workflow Decision:</strong> <span id="workflowStatus"></span></p>
+                <h5>Suggested Resolution Steps</h5>
+                <ol id="resolutionSteps"></ol>
+                <h5>Agent Activity</h5>
+                <ol id="agentActivity"></ol>
+                <h5>Integration Results</h5>
+                <p><strong>Jira:</strong> <span id="jiraResult"></span></p>
+                <p><strong>Email:</strong> <span id="emailResult"></span></p>
             </div>
 
             <div id="errorBox" class="alert alert-danger mt-3" style="display:none;"></div>
@@ -279,286 +312,127 @@
 </div>
 
 <script>
-    // Complaint submission
-    const complaintForm = document.getElementById("complaintForm");
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const put = (id, value) => { const el = $(id); if (el) el.textContent = value ?? "N/A"; };
+const data = (canvas, key) => {
+    if (!canvas) return [];
+    try { const value = JSON.parse(canvas.dataset[key] || "[]"); return Array.isArray(value) ? value : []; }
+    catch (_) { return []; }
+};
+const chart = (id, colors, legend = "right") => {
+    const canvas = $(id);
+    if (!canvas || typeof Chart === "undefined") return;
+    const labels = data(canvas, "labels"), values = data(canvas, "values");
+    if (!labels.length || !values.length) return;
+    new Chart(canvas, {type:"doughnut", data:{labels, datasets:[{
+        label:"Number of Tickets", data:values, backgroundColor:colors, borderWidth:2, hoverOffset:8
+    }]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:legend}}}});
+};
 
-    complaintForm.addEventListener("submit", async function(event) {
-        event.preventDefault();
+const form = $("complaintForm");
+if (form) form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const complaint = $("complaint")?.value?.trim() || "";
+    const submit = $("submitBtn"), resultBox = $("resultBox"), errorBox = $("errorBox");
+    if (!complaint) {
+        if (errorBox) { errorBox.textContent = "Please enter a complaint."; errorBox.style.display = "block"; }
+        if (resultBox) resultBox.style.display = "none";
+        return;
+    }
+    if (submit) { submit.disabled = true; submit.textContent = "Classifying..."; }
+    if (errorBox) errorBox.style.display = "none";
+    if (resultBox) resultBox.style.display = "none";
+    try {
+        const body = new FormData();
+        body.append("complaint", complaint);
+        body.append("email", $("userEmail")?.value?.trim() || "");
+        const response = await fetch("/classify", {method:"POST", body});
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.error || `Request failed (${response.status}).`);
 
-        const complaint = document.getElementById("complaint").value.trim();
-        const submitBtn = document.getElementById("submitBtn");
-        const resultBox = document.getElementById("resultBox");
-        const errorBox = document.getElementById("errorBox");
+        const diagnosis = result.diagnosis || {}, retrieval = result.retrieval || {};
+        const article = retrieval.article || {}, validation = result.validation || {};
+        const resolution = result.resolution || {};
+        put("ticketId", result.ticket_id); put("resultComplaint", result.complaint);
+        put("category", result.category); put("confidence", result.confidence == null ? "N/A" : `${result.confidence}%`);
+        put("severity", result.severity); put("priority", result.priority); put("status", result.status);
+        put("humanReview", result.requires_human_review ? "Yes" : "No");
+        put("agentDiagnosis", diagnosis.diagnosis); put("knowledgeArticle", article.title);
+        put("retrievalSimilarity", retrieval.similarity == null ? "N/A" : `${retrieval.similarity}%`);
+        put("workflowConfidence", validation.confidence == null ? "N/A" : `${validation.confidence}%`);
+        put("workflowStatus", `${result.workflow_status || "N/A"} (ticket: ${result.ticket_status || "N/A"})`);
 
-        if (!complaint) {
-            errorBox.textContent = "Please enter a complaint.";
-            errorBox.style.display = "block";
-            resultBox.style.display = "none";
-            return;
-        }
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Classifying...";
-        errorBox.style.display = "none";
-        resultBox.style.display = "none";
-
-        try {
-            const formData = new FormData();
-            formData.append("complaint", complaint);
-
-            const response = await fetch("/classify", {
-                method: "POST",
-                body: formData
+        const fillList = (id, entries) => {
+            const list = $(id); if (!list) return;
+            list.replaceChildren();
+            (Array.isArray(entries) ? entries : []).forEach(value => {
+                const li = document.createElement("li"); li.textContent = String(value); list.appendChild(li);
             });
-
-            const result = await response.json();
-
-            if (!response.ok || !result.success) {
-                throw new Error(result.error || "Classification failed.");
-            }
-
-            document.getElementById("ticketId").textContent = result.ticket_id;
-            document.getElementById("resultComplaint").textContent = result.complaint;
-            document.getElementById("category").textContent = result.category;
-            document.getElementById("confidence").textContent = result.confidence + "%";
-            document.getElementById("severity").textContent = result.severity;
-            document.getElementById("priority").textContent = result.priority;
-            document.getElementById("status").textContent = result.status;
-
-            document.getElementById("humanReview").textContent =
-                result.requires_human_review ? "Yes" : "No";
-
-            resultBox.style.display = "block";
-
-        } catch (error) {
-            errorBox.textContent = error.message;
-            errorBox.style.display = "block";
-
-        } finally {
-            submitBtn.disabled = false;
-            submitBtn.textContent = "Classify Complaint";
-        }
-    });
-
-
-    // Category distribution chart
-    const chartCanvas = document.getElementById("categoryChart");
-
-    const categoryLabels = JSON.parse(chartCanvas.dataset.labels);
-    const categoryValues = JSON.parse(chartCanvas.dataset.values);
-
-    if (categoryLabels.length > 0) {
-        new Chart(chartCanvas, {
-            type: "doughnut",
-            data: {
-                labels: categoryLabels,
-                datasets: [{
-                    label: "Number of Tickets",
-                    data: categoryValues,
-                    borderWidth: 2,
-                    hoverOffset: 8
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: "right"
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return context.label + ": " +
-                                    context.raw + " tickets";
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-
-    // Severity distribution chart
-    const severityCanvas = document.getElementById("severityChart");
-
-    const severityLabels = JSON.parse(severityCanvas.dataset.labels);
-    const severityValues = JSON.parse(severityCanvas.dataset.values);
-
-    if (severityLabels.length > 0) {
-        new Chart(severityCanvas, {
-            type: "doughnut",
-            data: {
-                labels: severityLabels,
-                datasets: [{
-                    label: "Number of Tickets",
-                    data: severityValues,
-                    backgroundColor: [
-                        "#dc3545",
-                        "#fd7e14",
-                        "#ffc107",
-                        "#198754"
-                    ],
-                    borderWidth: 2,
-                    hoverOffset: 8
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: "right"
-                    }
-                }
-            }
-        });
-    }
-
-// Ticket Status Distribution Chart
-const ticketStatusCanvas = document.getElementById("ticketStatusChart");
-
-const ticketStatusLabels = JSON.parse(ticketStatusCanvas.dataset.labels);
-const ticketStatusValues = JSON.parse(ticketStatusCanvas.dataset.values);
-
-new Chart(ticketStatusCanvas, {
-    type: "doughnut",
-    data: {
-        labels: ticketStatusLabels,
-        datasets: [{
-            label: "Number of Tickets",
-            data: ticketStatusValues,
-            backgroundColor: [
-                "#0d6efd",
-                "#fd7e14",
-                "#198754",
-                "#dc3545"
-            ],
-            borderWidth: 2,
-            hoverOffset: 8
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: {
-                position: "bottom"
-            }
-        }
+        };
+        fillList("resolutionSteps", resolution.steps);
+        fillList("agentActivity", result.activity);
+        put("jiraResult", result.jira ? `${result.jira.message || "Processed"}${result.jira.ticket_id ? ` (${result.jira.ticket_id})` : ""}` : "Not required for auto-resolved ticket.");
+        put("emailResult", result.email?.message || "Not requested.");
+        if (resultBox) resultBox.style.display = "block";
+    } catch (error) {
+        if (errorBox) { errorBox.textContent = error?.message || "Unexpected error."; errorBox.style.display = "block"; }
+    } finally {
+        if (submit) { submit.disabled = false; submit.textContent = "Classify Complaint"; }
     }
 });
 
+chart("categoryChart");
+chart("severityChart", ["#dc3545","#fd7e14","#ffc107","#198754"]);
+chart("ticketStatusChart", ["#0d6efd","#fd7e14","#198754","#dc3545"], "bottom");
 
-
-    // Ticket Search and Filter Functionality
-    const ticketSearch = document.getElementById("ticketSearch");
-    const categoryFilter = document.getElementById("categoryFilter");
-    const severityFilter = document.getElementById("severityFilter");
-    const priorityFilter = document.getElementById("priorityFilter");
-    const resetFilters = document.getElementById("resetFilters");
-
-    const ticketRows = document.querySelectorAll(
-        ".tickets-section tbody tr"
-    );
-
-    function filterTickets() {
-        const searchValue = ticketSearch.value.toLowerCase().trim();
-        const selectedCategory = categoryFilter.value.toLowerCase();
-        const selectedSeverity = severityFilter.value.toLowerCase();
-        const selectedPriority = priorityFilter.value.toLowerCase();
-
-        ticketRows.forEach(row => {
-            if (row.cells.length !== 9) return;
-
-            const ticketId = row.cells[0].textContent.toLowerCase();
-            const complaint = row.cells[1].textContent.toLowerCase();
-            const category = row.cells[2].textContent.toLowerCase();
-            const severity = row.cells[4].textContent.toLowerCase();
-            const priority = row.cells[5].textContent.toLowerCase();
-
-            const matchesSearch =
-                ticketId.includes(searchValue) ||
-                complaint.includes(searchValue);
-
-            const matchesCategory =
-                !selectedCategory || category === selectedCategory;
-
-            const matchesSeverity =
-                !selectedSeverity || severity === selectedSeverity;
-
-            const matchesPriority =
-                !selectedPriority || priority === selectedPriority;
-
-            row.style.display =
-                matchesSearch &&
-                matchesCategory &&
-                matchesSeverity &&
-                matchesPriority ? "" : "none";
-        });
-    }
-
-    ticketSearch.addEventListener("input", filterTickets);
-    categoryFilter.addEventListener("change", filterTickets);
-    severityFilter.addEventListener("change", filterTickets);
-    priorityFilter.addEventListener("change", filterTickets);
-
-    resetFilters.addEventListener("click", function() {
-        ticketSearch.value = "";
-        categoryFilter.value = "";
-        severityFilter.value = "";
-        priorityFilter.value = "";
-        filterTickets();
+const search = $("ticketSearch"), category = $("categoryFilter");
+const severity = $("severityFilter"), priority = $("priorityFilter"), reset = $("resetFilters");
+const rows = document.querySelectorAll(".tickets-section tbody tr");
+const canFilter = search && category && severity && priority;
+const filter = () => {
+    if (!canFilter) return;
+    const q = search.value.toLowerCase().trim(), c = category.value.toLowerCase();
+    const sev = severity.value.toLowerCase(), pri = priority.value.toLowerCase();
+    rows.forEach(row => {
+        if (!row.cells || row.cells.length !== 9) return;
+        const matches = (row.cells[0].textContent.toLowerCase().includes(q) ||
+            row.cells[1].textContent.toLowerCase().includes(q)) &&
+            (!c || row.cells[2].textContent.toLowerCase() === c) &&
+            (!sev || row.cells[4].textContent.toLowerCase() === sev) &&
+            (!pri || row.cells[5].textContent.toLowerCase() === pri);
+        row.style.display = matches ? "" : "none";
     });
+};
+if (canFilter) {
+    search.addEventListener("input", filter); category.addEventListener("change", filter);
+    severity.addEventListener("change", filter); priority.addEventListener("change", filter);
+}
+if (reset && canFilter) reset.addEventListener("click", () => {
+    search.value = ""; category.value = ""; severity.value = ""; priority.value = ""; filter();
+});
 
-
-    // Ticket Status Management
-    document.querySelectorAll(".ticket-status-select").forEach(select => {
-        select.addEventListener("change", async function() {
-            const ticketId = this.dataset.ticketId;
-            const newStatus = this.value;
-            const previousStatus = this.dataset.previousStatus || "Open";
-            const message = document.getElementById("ticketStatusMessage");
-
-            const formData = new FormData();
-            formData.append("ticket_status", newStatus);
-
-            this.disabled = true;
-
-            try {
-                const response = await fetch(
-                    `/update-ticket-status/${ticketId}`,
-                    {
-                        method: "POST",
-                        body: formData
-                    }
-                );
-
-                const result = await response.json();
-
-                if (!response.ok || !result.success) {
-                    throw new Error(result.error || "Status update failed.");
-                }
-
-                this.dataset.previousStatus = newStatus;
-
-                message.textContent =
-                    `Ticket #${ticketId} status updated to ${newStatus}.`;
-
-            } catch (error) {
-                this.value = previousStatus;
-                message.textContent = error.message;
-                message.className = "text-danger";
-
-            } finally {
-                this.disabled = false;
-            }
-        });
-
-        select.dataset.previousStatus = select.value;
+document.querySelectorAll(".ticket-status-select").forEach(select => {
+    select.dataset.previousStatus = select.value;
+    select.addEventListener("change", async function() {
+        const id = this.dataset.ticketId, previous = this.dataset.previousStatus || "Open";
+        const message = $("ticketStatusMessage");
+        if (!id) { this.value = previous; if (message) message.textContent = "Ticket ID is missing."; return; }
+        const body = new FormData(); body.append("ticket_status", this.value); this.disabled = true;
+        try {
+            const response = await fetch(`/update-ticket-status/${encodeURIComponent(id)}`, {method:"POST", body});
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.success) throw new Error(result.error || "Status update failed.");
+            this.dataset.previousStatus = this.value;
+            if (message) { message.textContent = `Ticket #${id} status updated to ${this.value}.`; message.className = "text-success"; }
+        } catch (error) {
+            this.value = previous;
+            if (message) { message.textContent = error?.message || "Status update failed."; message.className = "text-danger"; }
+        } finally { this.disabled = false; }
     });
-
+});
+})();
 </script>
 
 </body>

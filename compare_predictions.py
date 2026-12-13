@@ -1,18 +1,12 @@
-
+from pathlib import Path
 import joblib
 import pandas as pd
 
-# Load both trained models
-baseline_model = joblib.load(
-    "models/telecom_classifier_baseline.pkl"
-)
+BASELINE_MODEL_PATH = Path("models/telecom_classifier_baseline.pkl")
+AUGMENTED_MODEL_PATH = Path("models/telecom_classifier_augmented.pkl")
+OUTPUT_CSV_PATH = Path("data/model_prediction_comparison.csv")
 
-augmented_model = joblib.load(
-    "models/telecom_classifier_augmented.pkl"
-)
-
-# Realistic telecom complaint examples
-test_complaints = [
+TEST_COMPLAINTS = [
     "My broadband stops working randomly and I have to restart my router.",
     "I was charged more than the amount mentioned in my internet plan.",
     "My provider keeps adding extra charges when I use too much data.",
@@ -27,54 +21,79 @@ test_complaints = [
     "My internet disconnects whenever I attend an online meeting.",
     "The provider has restricted my internet usage after reaching the data limit.",
     "I have not received any response to my service complaint.",
-    "My connection has been down for the past two days."
+    "My connection has been down for the past two days.",
 ]
 
-results = []
 
-print("\n========== MODEL PREDICTION COMPARISON ==========")
+def load_model(model_path: Path):
+    if not model_path.exists():
+        raise FileNotFoundError(f"Model file not found at: {model_path.resolve()}")
+    return joblib.load(model_path)
 
-for complaint in test_complaints:
 
-    # Baseline prediction
-    baseline_prediction = baseline_model.predict([complaint])[0]
-    baseline_probabilities = baseline_model.predict_proba([complaint])[0]
-    baseline_confidence = max(baseline_probabilities) * 100
+def compare_models(
+    complaints: list[str] = TEST_COMPLAINTS,
+    baseline_path: Path = BASELINE_MODEL_PATH,
+    augmented_path: Path = AUGMENTED_MODEL_PATH,
+    output_path: Path = OUTPUT_CSV_PATH,
+) -> pd.DataFrame:
+    if not complaints:
+        raise ValueError("Complaint list is empty.")
 
-    # Augmented prediction
-    augmented_prediction = augmented_model.predict([complaint])[0]
-    augmented_probabilities = augmented_model.predict_proba([complaint])[0]
-    augmented_confidence = max(augmented_probabilities) * 100
+    baseline_model = load_model(baseline_path)
+    augmented_model = load_model(augmented_path)
 
-    results.append({
-        "Complaint": complaint,
-        "Baseline Category": baseline_prediction,
-        "Baseline Confidence": round(baseline_confidence, 2),
-        "Augmented Category": augmented_prediction,
-        "Augmented Confidence": round(augmented_confidence, 2),
-        "Predictions Match": baseline_prediction == augmented_prediction
-    })
+    rows = []
+    print("\n========== MODEL PREDICTION COMPARISON ==========")
 
-    print("\nComplaint:", complaint)
-    print("Baseline:", baseline_prediction,
-          f"({baseline_confidence:.2f}%)")
-    print("Augmented:", augmented_prediction,
-          f"({augmented_confidence:.2f}%)")
-    print("Match:", baseline_prediction == augmented_prediction)
+    for complaint in complaints:
+        cleaned = complaint.strip()
 
-# Save comparison results
-results_df = pd.DataFrame(results)
-results_df.to_csv(
-    "data/model_prediction_comparison.csv",
-    index=False
-)
+        base_pred = str(baseline_model.predict([cleaned])[0])
+        base_conf = float(baseline_model.predict_proba([cleaned])[0].max() * 100.0)
 
-print("\n========== SUMMARY ==========")
-print("Total complaints:", len(results_df))
-print("Matching predictions:",
-      results_df["Predictions Match"].sum())
-print("Different predictions:",
-      (~results_df["Predictions Match"]).sum())
+        aug_pred = str(augmented_model.predict([cleaned])[0])
+        aug_conf = float(augmented_model.predict_proba([cleaned])[0].max() * 100.0)
 
-print("\nDetailed results saved to:")
-print("data/model_prediction_comparison.csv")
+        conf_diff = round(aug_conf - base_conf, 2)
+        matches = base_pred == aug_pred
+
+        rows.append({
+            "Complaint": cleaned,
+            "Baseline Category": base_pred,
+            "Baseline Confidence (%)": round(base_conf, 2),
+            "Augmented Category": aug_pred,
+            "Augmented Confidence (%)": round(aug_conf, 2),
+            "Confidence Diff (Aug - Base)": conf_diff,
+            "Predictions Match": matches,
+        })
+
+        print(f"\nComplaint: {cleaned}")
+        print(f"  Baseline : {base_pred} ({base_conf:.2f}%)")
+        print(f"  Augmented: {aug_pred} ({aug_conf:.2f}%)")
+        print(f"  Diff     : {conf_diff:+.2f}% | Match: {matches}")
+
+    results_df = pd.DataFrame(rows)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    results_df.to_csv(output_path, index=False)
+
+    total = len(results_df)
+    matching = int(results_df["Predictions Match"].sum())
+    different = total - matching
+    agreement_pct = (matching / total) * 100.0
+    avg_base_conf = float(results_df["Baseline Confidence (%)"].mean())
+    avg_aug_conf = float(results_df["Augmented Confidence (%)"].mean())
+
+    print("\n========== SUMMARY ==========")
+    print(f"Total complaints      : {total}")
+    print(f"Matching predictions  : {matching} ({agreement_pct:.1f}%)")
+    print(f"Different predictions : {different}")
+    print(f"Avg Baseline Conf.    : {avg_base_conf:.2f}%")
+    print(f"Avg Augmented Conf.   : {avg_aug_conf:.2f}%")
+    print(f"\nDetailed results saved to: {output_path.resolve()}")
+
+    return results_df
+
+
+if __name__ == "__main__":
+    compare_models()

@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "title": "Network Connectivity Troubleshooting",
+    "category": "Network Connectivity",
+    "content": "Check whether the modem or router has power. Inspect network cables and indicator lights. Restart the router and wait for it to reconnect. Check for a local service outage. Test the connection on another device. If connectivity is still unavailable, record the modem status and escalate to the network support team."
+  },
+  {
+    "id": 2,
+    "title": "Billing and Payment Issues",
+    "category": "Billing & Payments",
+    "content": "Review the latest invoice and itemized charges. Compare the billed plan with the subscribed plan. Check payment transaction status and reference number. Avoid making a duplicate payment while a transaction is pending. Contact the billing team with the invoice and transaction details if the discrepancy remains."
+  },
+  {
+    "id": 3,
+    "title": "Slow Internet Speed",
+    "category": "Internet Speed",
+    "content": "Run a speed test near the router. Restart the router. Disconnect unused devices and pause large downloads. Test using a wired connection where possible. Compare the measured speed with the subscribed plan. If speed remains below the plan, share speed-test results with network support."
+  },
+  {
+    "id": 4,
+    "title": "Data Usage and Data Cap",
+    "category": "Data Caps & Usage",
+    "content": "Check current data usage in the customer account portal. Review the billing cycle and data allowance. Check connected devices and background downloads. Secure the Wi-Fi network and update its password if unknown devices are present. Contact the data usage team if recorded usage appears incorrect."
+  },
+  {
+    "id": 5,
+    "title": "Customer Service and Account Support",
+    "category": "Customer Service",
+    "content": "Confirm the registered contact details and account number. Record the previous interaction or reference number. Clearly document the requested change and any error message. Verify account ownership before sharing account information. Route unresolved account requests to the customer care team."
+  },
+  {
+    "id": 6,
+    "title": "General Telecom Service Troubleshooting",
+    "category": "Other / Human Review",
+    "content": "Record the affected service, location, device and time the issue started. Restart the affected device if safe to do so. Check for a service announcement or outage. Capture any error messages and steps already attempted. Escalate to technical support when the issue cannot be identified from the available information."
+  }
+]

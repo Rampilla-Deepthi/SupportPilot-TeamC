@@ -1,34 +1,56 @@
-
+from pathlib import Path
 import pandas as pd
 
-file_path = "data/telecom_supplementary_examples.csv"
+DEFAULT_FILE_PATH = Path("data/telecom_supplementary_examples.csv")
+REQUIRED_COLUMNS = {"text", "category", "source"}
 
-df = pd.read_csv(file_path)
 
-print("========== SUPPLEMENTARY DATASET VALIDATION ==========")
+def validate_supplementary_dataset(file_path: Path = DEFAULT_FILE_PATH) -> pd.DataFrame:
+    file_path = Path(file_path)
+    if not file_path.exists():
+        raise FileNotFoundError(f"Supplementary dataset not found at: {file_path.resolve()}")
 
-print("\nDataset Shape:", df.shape)
+    df = pd.read_csv(file_path)
+    missing_cols = REQUIRED_COLUMNS - set(df.columns)
+    if missing_cols:
+        raise KeyError(
+            f"Missing required columns: {sorted(missing_cols)}. Available columns: {df.columns.tolist()}"
+        )
 
-print("\nColumns:")
-print(df.columns.tolist())
+    print("========== SUPPLEMENTARY DATASET VALIDATION ==========")
+    print(f"\nDataset Shape: {df.shape}")
 
-print("\nMissing Values:")
-print(df.isnull().sum())
+    print("\nColumns:")
+    print(df.columns.tolist())
 
-print("\nCategory Distribution:")
-print(df["category"].value_counts())
+    print("\nMissing Values:")
+    print(df.isnull().sum().to_string())
 
-print("\nSource Distribution:")
-print(df["source"].value_counts())
+    print("\nCategory Distribution:")
+    print(df["category"].fillna("<MISSING>").value_counts().to_string())
 
-print("\nDuplicate Complaint Texts:")
-print(df["text"].duplicated().sum())
+    print("\nSource Distribution:")
+    print(df["source"].fillna("<MISSING>").value_counts().to_string())
 
-print("\nEmpty Complaint Texts:")
-print(df["text"].astype(str).str.strip().eq("").sum())
+    non_null_text = df["text"].dropna().astype(str).str.strip()
+    duplicate_texts = int(non_null_text.duplicated().sum())
+    empty_texts = int(non_null_text.eq("").sum())
 
-print("\nAll Examples:")
-for index, row in df.iterrows():
-    print(f"{index + 1}. [{row['category']}] {row['text']}")
+    print("\nDuplicate Complaint Texts:")
+    print(duplicate_texts)
 
-print("\nValidation completed!")
+    print("\nEmpty Complaint Texts:")
+    print(empty_texts)
+
+    print("\nAll Examples:")
+    for idx, row in enumerate(df.itertuples(index=False), start=1):
+        category_val = getattr(row, "category", "<MISSING>")
+        text_val = getattr(row, "text", "<MISSING>")
+        print(f"{idx}. [{category_val}] {text_val}")
+
+    print("\nValidation completed!")
+    return df
+
+
+if __name__ == "__main__":
+    validate_supplementary_dataset()
