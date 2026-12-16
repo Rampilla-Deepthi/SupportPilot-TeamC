@@ -1,4 +1,3 @@
-
 class TelecomSeverity:
 
     def analyze_severity(self, complaint):

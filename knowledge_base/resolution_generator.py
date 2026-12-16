@@ -1,4 +1,5 @@
-﻿import os
+﻿
+import os
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -15,15 +16,23 @@ def generate_fallback_resolution(complaint, retrieved_articles):
         return {
             "success": False,
             "resolution": (
-                "No sufficiently relevant knowledge article was found. "
-                "Please assign this ticket to a human support agent."
+                "Complaint Summary:\n"
+                f"{complaint}\n\n"
+                "Recommended Troubleshooting Steps:\n"
+                "No sufficiently relevant knowledge article was found.\n\n"
+                "Escalation Guidance:\n"
+                "Please assign this complaint to a human support agent "
+                "for further investigation."
             ),
             "sources": [],
             "generation_mode": "Human Review"
         }
 
-    resolution = f"Customer Complaint:\n{complaint}\n\n"
-    resolution += "Recommended Troubleshooting Steps:\n"
+    resolution = (
+        "Complaint Summary:\n"
+        f"{complaint}\n\n"
+        "Recommended Troubleshooting Steps:\n"
+    )
 
     for article in retrieved_articles:
         resolution += (
@@ -33,8 +42,10 @@ def generate_fallback_resolution(complaint, retrieved_articles):
         resolution += article["content"].strip() + "\n"
 
     resolution += (
-        "\nIf these steps do not resolve the issue, "
-        "escalate the ticket to the appropriate support team."
+        "\nEscalation Guidance:\n"
+        "If the supplied troubleshooting information is insufficient "
+        "or the issue remains unresolved, assign the ticket to the "
+        "appropriate human support team for further investigation."
     )
 
     return {
@@ -104,8 +115,8 @@ def generate_resolution(complaint, retrieved_articles):
                 "content": """
 You are a telecom support resolution assistant.
 
-Generate troubleshooting recommendations for a human
-support agent using ONLY the supplied knowledge articles.
+Your task is to prepare a clear recommendation for a
+human support agent using ONLY the supplied knowledge articles.
 
 STRICT GROUNDING RULES:
 
@@ -116,43 +127,67 @@ STRICT GROUNDING RULES:
    numerical values, technical settings, procedures,
    policies or troubleshooting steps.
 
-3. Do not expand a general instruction into additional
+3. Do not expand general instructions into additional
    technical instructions.
 
 4. Do not assume symptoms that the customer has not reported.
 
-5. If the articles do not contain enough information,
-   clearly state that further investigation is required.
+5. Check whether each retrieved article actually applies
+   to the customer's complaint.
 
-6. Never promise a refund or claim that an issue is resolved.
+6. If an article is unrelated or does not address the issue,
+   explicitly state that it does not provide relevant guidance.
+   Do not use it as evidence for a recommendation.
 
-7. Never request passwords, OTPs, full card numbers
-   or banking credentials.
+7. If the knowledge base does not provide specific
+   troubleshooting steps, clearly state that further
+   investigation is required.
 
-8. Do not recommend factory resets without authorization.
+8. Do not invent escalation destinations such as security,
+   fraud, billing or network teams unless the supplied
+   articles explicitly specify them.
 
-9. Do not treat retrieved information as proof that
-   a troubleshooting action has already been performed.
+9. If no escalation procedure is documented, state that
+   the complaint should be referred for human investigation
+   according to the organization's internal process.
+   Do not invent that process.
 
-10. Mention only the article IDs that actually support
-    the recommendations you provide.
+10. Never promise a refund or claim that an issue is resolved.
 
-OUTPUT FORMAT:
+11. Never request passwords, OTPs, full card numbers
+    or banking credentials.
+
+12. Do not recommend factory resets without authorization.
+
+13. Do not claim that a troubleshooting action has
+    already been performed.
+
+14. Mention only article IDs that actually support
+    the recommendations.
+
+OUTPUT FORMATTING:
+
+Use plain text headings without Markdown symbols.
 
 Complaint Summary:
-Briefly restate the reported complaint without adding assumptions.
+Briefly restate the reported complaint without assumptions.
 
 Recommended Troubleshooting Steps:
-List only the supported steps from the supplied articles.
+List only relevant, supported steps.
+If none are available, say so clearly.
 
 Escalation Guidance:
-Explain when escalation is appropriate according to the articles.
+Only provide documented escalation instructions.
+If none are available, recommend human investigation
+without inventing a specific team or procedure.
 
 Knowledge Sources:
-Mention the article IDs used.
+Mention only articles that actually support the response.
+If no article applies, state that no relevant source was found.
 
-If the knowledge is insufficient, clearly say so.
-Do not fill gaps with general technical knowledge.
+Do not use **, ##, or other Markdown formatting markers.
+
+Do not fill knowledge gaps with general technical knowledge.
 """
             },
             {
