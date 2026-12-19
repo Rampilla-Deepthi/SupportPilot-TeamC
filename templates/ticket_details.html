@@ -7,8 +7,123 @@
     <title>Ticket Details | SupportPilot</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .resolution-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .resolution-header {
+            background: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 20px;
+        }
+
+        .resolution-body {
+            padding: 22px;
+        }
+
+        .resolution-section {
+            margin-bottom: 24px;
+        }
+
+        .resolution-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .resolution-section h6 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #193653;
+            margin-bottom: 10px;
+        }
+
+        .resolution-section p {
+            color: #475569;
+            line-height: 1.7;
+            margin-bottom: 8px;
+        }
+
+        .resolution-section ul,
+        .resolution-section ol {
+            padding-left: 24px;
+            color: #475569;
+            line-height: 1.8;
+        }
+
+        .resolution-section li {
+            margin-bottom: 6px;
+        }
+
+        .source-card {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 20px;
+        }
+
+        .source-item {
+            padding: 9px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .source-item:last-child {
+            border-bottom: none;
+        }
+
+        .generation-badge {
+            font-size: 0.85rem;
+            padding: 7px 12px;
+            border-radius: 20px;
+        }
+
+        #resolutionLoading {
+            color: #64748b;
+        }
+
+
+        .customer-info-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .customer-info-card h3 {
+            color: #193653;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .customer-detail {
+            background: #f8fafc;
+            border: 1px solid #edf1f5;
+            border-radius: 9px;
+            padding: 13px 15px;
+            height: 100%;
+        }
+
+        .customer-detail small {
+            display: block;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .customer-detail strong {
+            color: #193653;
+            font-size: 0.95rem;
+            overflow-wrap: anywhere;
+        }
+
+
+    </style>
 </head>
 
 <body>
@@ -45,52 +160,125 @@
         <section class="complaint-section">
 
             <h2>Ticket #{{ ticket.id }}</h2>
-
             <hr>
+
+
+        <!-- Customer Information -->
+        <div class="customer-info-card shadow-sm">
+
+            <h3>
+                <i class="bi bi-person-circle me-2"></i>
+                Customer Information
+            </h3>
+
+            <div class="row g-3">
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="customer-detail">
+                        <small>Customer Name</small>
+                        <strong>{{ ticket.customer_name or "Not provided" }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="customer-detail">
+                        <small>Mobile Number</small>
+                        <strong>{{ ticket.customer_phone or "Not provided" }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="customer-detail">
+                        <small>Email Address</small>
+                        <strong>{{ ticket.customer_email or "Not provided" }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="customer-detail">
+                        <small>Service Type</small>
+                        <strong>{{ ticket.service_type or "Not provided" }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="customer-detail">
+                        <small>Location / Area</small>
+                        <strong>{{ ticket.customer_location or "Not provided" }}</strong>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <!-- End Customer Information -->
 
             <p>
                 <strong>Customer Complaint:</strong><br>
                 {{ ticket.complaint }}
             </p>
 
-            <p>
-                <strong>Category:</strong>
-                {{ ticket.category }}
-            </p>
-
-            <p>
-                <strong>Confidence:</strong>
-                {{ ticket.confidence }}%
-            </p>
-
-            <p>
-                <strong>Severity:</strong>
-                {{ ticket.severity or "N/A" }}
-            </p>
-
-            <p>
-                <strong>Priority:</strong>
-                {{ ticket.priority or "N/A" }}
-            </p>
-
-            <p>
-                <strong>Classification Status:</strong>
-                {{ ticket.status }}
-            </p>
+            <p><strong>Category:</strong> {{ ticket.category }}</p>
+            <p><strong>Confidence:</strong> {{ ticket.confidence }}%</p>
+            <p><strong>Severity:</strong> {{ ticket.severity or "N/A" }}</p>
+            <p><strong>Priority:</strong> {{ ticket.priority or "N/A" }}</p>
+            <p><strong>Classification Status:</strong> {{ ticket.status }}</p>
 
             <p>
                 <strong>Human Review Required:</strong>
                 {{ "Yes" if ticket.requires_human_review else "No" }}
             </p>
 
-            <p>
-                <strong>Submitted Date:</strong>
-                {{ ticket.created_at }}
-            </p>
+            <p><strong>Submitted Date:</strong> {{ ticket.created_at }}</p>
 
             <a href="/" class="btn btn-primary mt-3">
                 Back to Dashboard
             </a>
+
+            <hr class="my-4">
+
+            <h3 class="mb-3">Suggested Troubleshooting Resolution</h3>
+
+            <button
+                type="button"
+                class="btn btn-success mt-2"
+                id="generateResolutionBtn"
+                data-human-review="{{ 'true' if ticket.requires_human_review else 'false' }}">
+                Generate Suggested Resolution
+            </button>
+
+            <div id="resolutionLoading" class="mt-3" style="display:none;">
+                <div class="spinner-border spinner-border-sm text-success me-2"
+                     role="status"></div>
+                Generating resolution. Please wait...
+            </div>
+
+            <div id="resolutionResult" class="mt-4"></div>
+
+
+            <hr class="my-4">
+
+            <h3 class="mb-3">Multi-Agent AI Workflow</h3>
+
+            <p class="text-muted">
+                Run all five AI agents to analyze, retrieve knowledge,
+                generate a resolution, validate confidence and decide escalation.
+            </p>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="runAgentWorkflowBtn">
+                Run AI Agent Workflow
+            </button>
+
+            <div id="agentWorkflowLoading" class="mt-3" style="display:none;">
+                <div class="spinner-border spinner-border-sm text-primary me-2"
+                    role="status"></div>
+                Running AI agents. Please wait...
+            </div>
+
+            <div id="agentWorkflowResult" class="mt-4"></div>
+
 
         </section>
 
@@ -98,5 +286,371 @@
 
 </div>
 
+<script>
+const generateButton = document.getElementById("generateResolutionBtn");
+const loading = document.getElementById("resolutionLoading");
+const resultDiv = document.getElementById("resolutionResult");
+
+function cleanLine(line) {
+    return line
+        .replace(/\*\*/g, "")
+        .replace(/^#{1,6}\s*/, "")
+        .trim();
+}
+
+function renderResolution(resolutionText) {
+
+    const sectionNames = [
+        "Complaint Summary",
+        "Recommended Troubleshooting Steps",
+        "Escalation Guidance",
+        "Knowledge Sources"
+    ];
+
+    const sections = [];
+    let currentSection = {
+        title: "Resolution Details",
+        lines: []
+    };
+
+    const lines = resolutionText.split(/\r?\n/);
+
+    lines.forEach(function(rawLine) {
+
+        const line = cleanLine(rawLine);
+
+        if (!line) {
+            return;
+        }
+
+        const heading = sectionNames.find(function(name) {
+            return new RegExp(
+                "^" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ":?$",
+                "i"
+            ).test(line);
+        });
+
+        if (heading) {
+            if (currentSection.lines.length > 0) {
+                sections.push(currentSection);
+            }
+
+            currentSection = {
+                title: heading,
+                lines: []
+            };
+
+            return;
+        }
+
+        // The actual retrieved sources are displayed separately below.
+        if (currentSection.title !== "Knowledge Sources") {
+            currentSection.lines.push(line);
+        }
+    });
+
+    if (currentSection.lines.length > 0) {
+        sections.push(currentSection);
+    }
+
+    const card = document.createElement("div");
+    card.className = "resolution-card shadow-sm";
+
+    const cardHeader = document.createElement("div");
+    cardHeader.className =
+        "resolution-header d-flex justify-content-between align-items-center flex-wrap gap-2";
+
+    const title = document.createElement("h5");
+    title.className = "mb-0 fw-bold";
+    title.textContent = "AI-Generated Resolution";
+
+    cardHeader.appendChild(title);
+    card.appendChild(cardHeader);
+
+    const body = document.createElement("div");
+    body.className = "resolution-body";
+
+    sections.forEach(function(section) {
+
+        const sectionDiv = document.createElement("div");
+        sectionDiv.className = "resolution-section";
+
+        const heading = document.createElement("h6");
+        heading.textContent = section.title;
+
+        sectionDiv.appendChild(heading);
+
+        let list = null;
+        let listType = null;
+
+        function closeList() {
+            if (list) {
+                sectionDiv.appendChild(list);
+                list = null;
+                listType = null;
+            }
+        }
+
+        section.lines.forEach(function(line) {
+
+            const bullet = line.match(/^[-*•]\s+(.+)$/);
+            const numbered = line.match(/^\d+[.)]\s+(.+)$/);
+
+            if (bullet || numbered) {
+
+                const type = numbered ? "ol" : "ul";
+
+                if (!list || listType !== type) {
+                    closeList();
+
+                    list = document.createElement(type);
+                    listType = type;
+                }
+
+                const item = document.createElement("li");
+                item.textContent = bullet ? bullet[1] : numbered[1];
+
+                list.appendChild(item);
+
+            } else {
+
+                closeList();
+
+                const paragraph = document.createElement("p");
+                paragraph.textContent = line;
+
+                sectionDiv.appendChild(paragraph);
+            }
+        });
+
+        closeList();
+
+        body.appendChild(sectionDiv);
+    });
+
+    card.appendChild(body);
+
+    return card;
+}
+
+generateButton.addEventListener("click", async function() {
+
+    generateButton.disabled = true;
+    loading.style.display = "block";
+    resultDiv.replaceChildren();
+
+    try {
+
+        const response = await fetch(
+            "/generate-resolution/{{ ticket.id }}",
+            { method: "POST" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.error || "Unable to generate resolution."
+            );
+        }
+
+        const container = document.createElement("div");
+
+        const requiresHumanReview =
+            generateButton.dataset.humanReview === "true";
+
+        // Human review warning
+        if (requiresHumanReview) {
+
+            const warning = document.createElement("div");
+
+            warning.className = "alert alert-warning";
+            warning.textContent =
+                "Human review required: Please verify these recommendations before sharing them with the customer.";
+
+            container.appendChild(warning);
+        }
+
+        // Generation mode
+        const modeRow = document.createElement("div");
+        modeRow.className = "mb-3";
+
+        const modeLabel = document.createElement("strong");
+        modeLabel.textContent = "Generation Mode: ";
+
+        const modeBadge = document.createElement("span");
+        modeBadge.className =
+            "badge generation-badge " +
+            (data.generation_mode === "Groq LLM"
+                ? "bg-success"
+                : "bg-secondary");
+
+        modeBadge.textContent = data.generation_mode;
+
+        modeRow.appendChild(modeLabel);
+        modeRow.appendChild(modeBadge);
+
+        container.appendChild(modeRow);
+
+        // Render formatted resolution safely
+        container.appendChild(
+            renderResolution(data.resolution)
+        );
+
+        // Retrieved knowledge articles
+        if (data.sources && data.sources.length > 0) {
+
+            const sourceCard = document.createElement("div");
+            sourceCard.className = "source-card";
+
+            const sourceHeading = document.createElement("h6");
+            sourceHeading.className = "fw-bold mb-3";
+            sourceHeading.textContent = "Retrieved Knowledge Articles";
+
+            sourceCard.appendChild(sourceHeading);
+
+            data.sources.forEach(function(source) {
+
+                const sourceItem = document.createElement("div");
+                sourceItem.className = "source-item";
+
+                const sourceName = document.createElement("strong");
+                sourceName.textContent = source.id + " - ";
+
+                const sourceTitle = document.createElement("span");
+
+                // Clean HTML entities and Markdown formatting
+                const decodedTitle = document.createElement("textarea");
+                decodedTitle.innerHTML = source.title || "";
+
+                sourceTitle.textContent = decodedTitle.value
+                    .replace(/\*\*/g, "")
+                    .replace(/^#+\s*/, "")
+                    .replace(/&#x20;/gi, " ")
+                    .replace(/&#x([0-9a-f]+);/gi, function(match, code) {
+                        return String.fromCodePoint(parseInt(code, 16));
+                    })
+                    .replace(/&amp;/gi, "&")
+                    .trim();
+
+                sourceItem.appendChild(sourceName);
+                sourceItem.appendChild(sourceTitle);
+
+                sourceCard.appendChild(sourceItem);
+            });
+
+            container.appendChild(sourceCard);
+        }
+
+        resultDiv.appendChild(container);
+
+    } catch (error) {
+
+        const errorAlert = document.createElement("div");
+        errorAlert.className = "alert alert-danger";
+        errorAlert.textContent = error.message;
+
+        resultDiv.appendChild(errorAlert);
+
+    } finally {
+
+        loading.style.display = "none";
+        generateButton.disabled = false;
+    }
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const runBtn = document.getElementById("runAgentWorkflowBtn");
+    const loading = document.getElementById("agentWorkflowLoading");
+    const resultDiv = document.getElementById("agentWorkflowResult");
+
+    if (!runBtn) return;
+
+    runBtn.addEventListener("click", async function () {
+        runBtn.disabled = true;
+        loading.style.display = "block";
+        resultDiv.innerHTML = "";
+
+        try {
+            const response = await fetch(
+                "{{ url_for('run_agent_workflow', ticket_id=ticket.id) }}",
+                { method: "POST" }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || "Workflow execution failed.");
+            }
+
+            const diagnosis = data.diagnosis;
+            const retrieval = data.retrieval;
+            const resolution = data.resolution;
+            const validation = data.validation;
+            const escalation = data.escalation;
+
+            const sources = (retrieval.retrieved_articles || [])
+                .map(article => article.id + " - " + article.title)
+                .join("<br>") || "No articles found";
+
+            resultDiv.innerHTML = `
+                <div class="card p-3 mb-3">
+                    <h5>1. Diagnosis Agent</h5>
+                    <p><strong>Category:</strong> ${diagnosis.category}</p>
+                    <p><strong>Confidence:</strong> ${diagnosis.diagnosis_confidence}%</p>
+                    <p><strong>Status:</strong> ${diagnosis.status}</p>
+                </div>
+
+                <div class="card p-3 mb-3">
+                    <h5>2. Retrieval Agent</h5>
+                    <p><strong>Retrieval Score:</strong> ${retrieval.retrieval_score}%</p>
+                    <p><strong>Articles Retrieved:</strong> ${retrieval.retrieved_count}</p>
+                    <p><strong>Knowledge Sources:</strong><br>${sources}</p>
+                </div>
+
+                <div class="card p-3 mb-3">
+                    <h5>3. Resolution Agent</h5>
+                    <p><strong>Generation Mode:</strong> ${resolution.generation_mode}</p>
+                    <pre style="white-space: pre-wrap;">${resolution.resolution}</pre>
+                </div>
+
+                <div class="card p-3 mb-3">
+                    <h5>4. Validation Agent</h5>
+                    <p><strong>Completeness:</strong> ${validation.completeness_score}%</p>
+                    <p><strong>Final Confidence:</strong> ${validation.final_confidence}%</p>
+                    <p><strong>Required Threshold:</strong> ${validation.threshold}%</p>
+                    <p><strong>Validation:</strong> ${validation.validation_status}</p>
+                </div>
+
+                <div class="card p-3 mb-3">
+                    <h5>5. Escalation Agent</h5>
+                    <p><strong>Decision:</strong> ${escalation.decision}</p>
+                    <p><strong>Ticket Action:</strong> ${escalation.ticket_action}</p>
+                    <p><strong>Jira Issue Created:</strong> ${escalation.jira_issue_created ? "Yes" : "No"}</p>
+                    <p><strong>Email Sent:</strong> ${escalation.email_sent ? "Yes" : "No"}</p>
+                    <p><strong>Ticket Status:</strong> ${data.ticket_status_updated}</p>
+                </div>
+
+                <div class="alert ${data.final_decision === "ESCALATE" ? "alert-warning" : "alert-success"}">
+                    <h5>Final Decision: ${data.final_decision}</h5>
+                    <p>Overall Confidence: ${validation.final_confidence}%</p>
+                </div>
+            `;
+
+        } catch (error) {
+            resultDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    ${error.message}
+                </div>
+            `;
+        } finally {
+            loading.style.display = "none";
+            runBtn.disabled = false;
+        }
+    });
+});
+</script>
 </body>
 </html>
