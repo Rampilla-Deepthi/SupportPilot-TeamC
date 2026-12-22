@@ -1,0 +1,1026 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SupportPilot{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+
+:root {
+    --navy: #141d3d;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --green: #22b573;
+    --purple: #7c3aed;
+    --orange: #f59e0b;
+}
+
+/* =====================================
+   SIDEBAR STYLING
+===================================== */
+
+.sp-sidebar {
+    background: #172554 !important;
+    color: #ffffff !important;
+}
+
+.sp-brand,
+.sp-brand strong {
+    color: #ffffff !important;
+}
+
+.sp-brand small {
+    color: #cbd5e1 !important;
+}
+
+.sp-nav-label {
+    color: #94a3b8 !important;
+}
+
+.sp-nav a {
+    color: #cbd5e1 !important;
+    background: transparent !important;
+    border-radius: 8px;
+    transition: all 0.25s ease;
+}
+
+.sp-nav a i {
+    color: #cbd5e1 !important;
+}
+
+.sp-nav a:hover {
+    background: rgba(255,255,255,0.10) !important;
+    color: #ffffff !important;
+}
+
+.sp-nav a:hover i {
+    color: #ffffff !important;
+}
+
+.sp-nav a.active {
+    background: #334b80 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.sp-nav a.active i {
+    color: #ffffff !important;
+}
+
+.sp-sidebar-bottom {
+    color: #cbd5e1 !important;
+}
+
+.sp-sidebar-bottom small {
+    color: #94a3b8 !important;
+}
+
+/* =====================================
+   DASHBOARD
+===================================== */
+
+.dashboard {
+    padding: 24px 26px 12px;
+    background: transparent;
+    min-height: calc(100vh - 80px);
+    color: var(--navy);
+}
+
+/* HEADER */
+
+.dash-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 27px;
+    gap: 15px;
+}
+
+.dash-head h1 {
+    font-size: 34px;
+    font-weight: 750;
+    margin: 0;
+    color: var(--navy);
+}
+
+.dash-head p {
+    color: var(--muted);
+    margin: 7px 0 0;
+    font-size: 16px;
+}
+
+.active-pill {
+    background: #168653;
+    color: white;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* KPI CARDS */
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 20px;
+}
+
+.kpi {
+    background: white;
+    border-radius: 13px;
+    padding: 19px 20px;
+    box-shadow: 0 3px 14px rgba(15,23,42,.07);
+    min-height: 116px;
+    border: 1px solid #edf0f5;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.kpi:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px rgba(15,23,42,.10);
+}
+
+.kpi-label {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.kpi-value {
+    font-size: 30px;
+    font-weight: 750;
+    color: #111827;
+}
+
+.kpi-note {
+    font-size: 12px;
+    color: #20a56b;
+    margin-top: 9px;
+}
+
+/* MAIN GRID */
+
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+}
+
+.panel {
+    background: white;
+    border-radius: 14px;
+    padding: 21px 22px;
+    box-shadow: 0 3px 15px rgba(15,23,42,.06);
+    min-width: 0;
+    border: 1px solid #edf0f5;
+}
+
+.panel-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 18px;
+}
+
+/* CHART */
+
+.chart-wrap {
+    height: 250px;
+    position: relative;
+}
+
+/* WORKFLOW */
+
+.workflow {
+    margin-top: 25px;
+}
+
+.workflow h3 {
+    font-size: 16px;
+    margin-bottom: 16px;
+    color: #1e293b;
+}
+
+.workflow-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 13px 0;
+}
+
+.step {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    border-radius: 50%;
+    background: #22b573;
+    color: white;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.step.blue {
+    background: #2563eb;
+}
+
+.step.gray {
+    background: #cbd5e1;
+    color: #475569;
+}
+
+.workflow-name {
+    font-size: 13px;
+    font-weight: 650;
+    color: #334155;
+}
+
+.workflow-desc {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 3px;
+}
+
+/* OPTIMIZATION */
+
+.optimization-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.metric {
+    background: #f8fafc;
+    border-radius: 9px;
+    padding: 13px 14px;
+    min-height: 94px;
+    border: 1px solid #eef2f7;
+}
+
+.metric-label {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+.metric-value {
+    font-size: 21px;
+    font-weight: 750;
+    color: #1f2937;
+}
+
+.meter {
+    height: 6px;
+    border-radius: 8px;
+    background: #e2e8f0;
+    margin-top: 9px;
+    overflow: hidden;
+}
+
+.meter span {
+    height: 100%;
+    display: block;
+    border-radius: 8px;
+    width: 0%;
+    transition: width .5s ease;
+}
+
+.metric-sub {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 5px;
+}
+
+/* FOOTER */
+
+.dash-foot {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    padding: 24px 0 12px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media(max-width:560px) {
+
+    .dashboard {
+        padding: 15px;
+    }
+
+    .dash-head {
+        align-items: flex-start;
+    }
+
+    .dash-head h1 {
+        font-size: 25px;
+    }
+
+    .dash-head p {
+        font-size: 13px;
+    }
+
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .kpi {
+        padding: 14px;
+        min-height: 100px;
+    }
+
+    .kpi-value {
+        font-size: 24px;
+    }
+
+    .optimization-grid {
+        gap: 9px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .chart-wrap {
+        height: 220px;
+    }
+
+}
+
+@media(max-width:380px) {
+
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .active-pill {
+        font-size: 10px;
+        padding: 6px 9px;
+    }
+
+}
+
+</style>
+
+
+<div class="dashboard">
+
+    <!-- HEADER -->
+
+    <header class="dash-head">
+
+        <div>
+            <h1>SupportPilot Dashboard</h1>
+            <p>AI Ticket Resolution Monitoring</p>
+        </div>
+
+        <span class="active-pill">
+            ● System Active
+        </span>
+
+    </header>
+
+
+    <!-- KPI CARDS -->
+
+    <section class="kpi-grid">
+
+        <article class="kpi">
+            <div class="kpi-label">Total Tickets Today</div>
+            <div class="kpi-value" id="totalToday">—</div>
+            <div class="kpi-note">Tickets received today</div>
+        </article>
+
+        <article class="kpi">
+            <div class="kpi-label">AI Resolution Rate</div>
+            <div class="kpi-value" id="aiRate">—</div>
+            <div class="kpi-note">Automatically resolved tickets</div>
+        </article>
+
+        <article class="kpi">
+            <div class="kpi-label">Avg. Resolution Time</div>
+            <div class="kpi-value" id="avgResolution">—</div>
+            <div class="kpi-note">Based on recorded resolutions</div>
+        </article>
+
+        <article class="kpi">
+            <div class="kpi-label">User Satisfaction</div>
+            <div class="kpi-value" id="satisfaction">—</div>
+            <div class="kpi-note">Recorded customer feedback</div>
+        </article>
+
+    </section>
+
+
+    <!-- MAIN DASHBOARD -->
+
+    <section class="main-grid">
+
+        <!-- LEFT PANEL -->
+
+        <article class="panel">
+
+            <h2 class="panel-title">
+                ↗ Ticket Volume &amp; Resolution
+            </h2>
+
+            <div class="chart-wrap">
+                <canvas id="volumeChart"></canvas>
+            </div>
+
+            <div class="workflow">
+
+                <h3>↕ Escalation Workflow Status</h3>
+
+                <div class="workflow-row">
+                    <span class="step">1</span>
+                    <div>
+                        <div class="workflow-name">AI Classification</div>
+                        <div class="workflow-desc" id="classifiedText">
+                            Loading ticket count...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workflow-row">
+                    <span class="step">2</span>
+                    <div>
+                        <div class="workflow-name">AI Resolution Attempt</div>
+                        <div class="workflow-desc" id="resolvedText">
+                            Loading resolved count...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workflow-row">
+                    <span class="step blue">3</span>
+                    <div>
+                        <div class="workflow-name">Human Agent Review</div>
+                        <div class="workflow-desc" id="humanText">
+                            Loading escalated count...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workflow-row">
+                    <span class="step gray">4</span>
+                    <div>
+                        <div class="workflow-name">Resolution Validation</div>
+                        <div class="workflow-desc" id="pendingText">
+                            Loading pending count...
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- RIGHT PANEL -->
+
+        <article class="panel">
+
+            <h2 class="panel-title">
+                ◉ System Optimization Metrics
+            </h2>
+
+            <div class="optimization-grid">
+
+                <div class="metric">
+
+                    <div class="metric-label">
+                        Classification Accuracy
+                    </div>
+
+                    <div class="metric-value" id="classificationAccuracy">
+                        N/A
+                    </div>
+
+                    <div class="meter">
+                        <span id="classificationBar"
+                              style="background:#0876c9;"></span>
+                    </div>
+
+                    <div class="metric-sub">
+                        Requires labelled classification data
+                    </div>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <div class="metric-label">
+                        Resolution Success Rate
+                    </div>
+
+                    <div class="metric-value" id="resolutionSuccess">
+                        N/A
+                    </div>
+
+                    <div class="meter">
+                        <span id="resolutionBar"
+                              style="background:#22b573;"></span>
+                    </div>
+
+                    <div class="metric-sub">
+                        Successful AI resolutions
+                    </div>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <div class="metric-label">
+                        Knowledge Base Coverage
+                    </div>
+
+                    <div class="metric-value" id="kbCoverage">
+                        N/A
+                    </div>
+
+                    <div class="meter">
+                        <span id="kbBar"
+                              style="background:#f59e0b;"></span>
+                    </div>
+
+                    <div class="metric-sub">
+                        Tickets with a KB match recorded
+                    </div>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <div class="metric-label">
+                        System Uptime
+                    </div>
+
+                    <div class="metric-value" id="systemUptime">
+                        N/A
+                    </div>
+
+                    <div class="meter">
+                        <span id="uptimeBar"
+                              style="background:#7c3aed;"></span>
+                    </div>
+
+                    <div class="metric-sub">
+                        Current application session
+                    </div>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <div class="metric-label">
+                        Avg. Response Generation Time
+                    </div>
+
+                    <div class="metric-value" id="responseTime">
+                        N/A
+                    </div>
+
+                    <div class="meter">
+                        <span id="responseBar"
+                              style="background:#0876c9;"></span>
+                    </div>
+
+                    <div class="metric-sub">
+                        Measured AI response time
+                    </div>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <div class="metric-label">
+                        User Satisfaction Score
+                    </div>
+
+                    <div class="metric-value" id="satisfactionMetric">
+                        N/A
+                    </div>
+
+                    <div class="meter">
+                        <span id="satisfactionBar"
+                              style="background:#22b573;"></span>
+                    </div>
+
+                    <div class="metric-sub">
+                        Recorded customer feedback
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <div class="dash-foot">
+        SupportPilot monitoring is active.
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+/* =====================================
+   SAFE ELEMENT UPDATE
+===================================== */
+
+function updateText(id, value) {
+
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = value;
+    }
+
+}
+
+
+/* =====================================
+   METRIC HELPER
+===================================== */
+
+function setMetric(valueId, barId, value) {
+
+    const valueElement = document.getElementById(valueId);
+    const barElement = document.getElementById(barId);
+
+    if (!valueElement || !barElement) return;
+
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+
+        valueElement.textContent = "N/A";
+        barElement.style.width = "0%";
+        return;
+
+    }
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+
+        valueElement.textContent = "N/A";
+        barElement.style.width = "0%";
+        return;
+
+    }
+
+    valueElement.textContent = number.toFixed(1) + "%";
+
+    barElement.style.width =
+        Math.max(0, Math.min(100, number)) + "%";
+
+}
+
+
+/* =====================================
+   TICKET CHART
+===================================== */
+
+function renderChart(data) {
+
+    const canvas = document.getElementById("volumeChart");
+
+    if (!canvas || typeof Chart === "undefined") return;
+
+    if (window.volumeChartInstance) {
+        window.volumeChartInstance.destroy();
+    }
+
+    window.volumeChartInstance = new Chart(canvas, {
+
+        type: "line",
+
+        data: {
+
+            labels: data.labels || [],
+
+            datasets: [
+
+                {
+                    label: "Tickets Received",
+                    data: data.received || [],
+                    borderColor: "#0876c9",
+                    backgroundColor: "rgba(8,118,201,.08)",
+                    fill: false,
+                    tension: 0.35,
+                    pointRadius: 3,
+                    borderWidth: 2
+                },
+
+                {
+                    label: "Tickets Resolved",
+                    data: data.resolved || [],
+                    borderColor: "#22b573",
+                    backgroundColor: "rgba(34,181,115,.12)",
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 3,
+                    borderWidth: 2
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                mode: "index",
+                intersect: false
+            },
+
+            plugins: {
+                legend: {
+                    position: "top"
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+
+        }
+
+    });
+
+}
+
+
+/* =====================================
+   LOAD DASHBOARD
+===================================== */
+
+async function loadDashboard() {
+
+    try {
+
+        const response = await fetch(
+            "/dashboard-data",
+            {
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "Dashboard API error: " + response.status
+            );
+        }
+
+        const data = await response.json();
+
+        if (data.error) {
+            throw new Error(data.error);
+        }
+
+        const top = data.top || {};
+        const workflow = data.workflow || {};
+        const metrics = data.optimization || {};
+
+
+        /* KPI CARDS */
+
+        updateText(
+            "totalToday",
+            top.total_tickets_today ?? 0
+        );
+
+        updateText(
+            "aiRate",
+            Number(top.ai_resolution_rate ?? 0).toFixed(1) + "%"
+        );
+
+        updateText(
+            "avgResolution",
+            top.average_resolution_time || "N/A"
+        );
+
+        updateText(
+            "satisfaction",
+            top.customer_satisfaction || "N/A"
+        );
+
+
+        /* WORKFLOW */
+
+        updateText(
+            "classifiedText",
+            (workflow.classified ?? 0) + " tickets classified"
+        );
+
+        updateText(
+            "resolvedText",
+            (workflow.ai_resolved ?? 0) +
+            " tickets resolved automatically"
+        );
+
+        updateText(
+            "humanText",
+            (workflow.human_review ?? 0) +
+            " tickets escalated for human review"
+        );
+
+        updateText(
+            "pendingText",
+            (workflow.pending ?? 0) +
+            " tickets awaiting resolution validation"
+        );
+
+
+        /* OPTIMIZATION METRICS */
+
+        setMetric(
+            "classificationAccuracy",
+            "classificationBar",
+            metrics.classification_accuracy
+        );
+
+        setMetric(
+            "resolutionSuccess",
+            "resolutionBar",
+            metrics.resolution_success_rate
+        );
+
+        setMetric(
+            "kbCoverage",
+            "kbBar",
+            metrics.knowledge_base_coverage
+        );
+
+        setMetric(
+            "satisfactionMetric",
+            "satisfactionBar",
+            metrics.customer_satisfaction
+        );
+
+
+        /* SYSTEM UPTIME */
+
+        const uptimeElement =
+            document.getElementById("systemUptime");
+
+        const uptimeBar =
+            document.getElementById("uptimeBar");
+
+        if (
+            metrics.system_uptime === null ||
+            metrics.system_uptime === undefined ||
+            metrics.system_uptime === ""
+        ) {
+
+            uptimeElement.textContent = "N/A";
+            uptimeBar.style.width = "0%";
+
+        } else {
+
+            uptimeElement.textContent =
+                metrics.system_uptime;
+
+            uptimeBar.style.width = "100%";
+
+        }
+
+
+        /* RESPONSE TIME */
+
+        const responseTime = metrics.average_response_time;
+
+        if (
+            responseTime === null ||
+            responseTime === undefined ||
+            responseTime === ""
+        ) {
+
+            updateText("responseTime", "N/A");
+
+            document.getElementById(
+                "responseBar"
+            ).style.width = "0%";
+
+        } else {
+
+            const seconds = Number(responseTime);
+
+            if (Number.isFinite(seconds)) {
+
+                updateText(
+                    "responseTime",
+                    seconds.toFixed(2) + "s"
+                );
+
+                document.getElementById(
+                    "responseBar"
+                ).style.width =
+                    Math.max(
+                        0,
+                        Math.min(100, 100 - seconds * 10)
+                    ) + "%";
+
+            } else {
+
+                updateText("responseTime", "N/A");
+
+            }
+
+        }
+
+
+        /* CHART */
+
+        renderChart(data);
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Dashboard loading error:",
+            error
+        );
+
+        updateText(
+            "classifiedText",
+            "Unable to load dashboard data"
+        );
+
+        updateText(
+            "resolvedText",
+            "Unable to load dashboard data"
+        );
+
+        updateText(
+            "humanText",
+            "Unable to load dashboard data"
+        );
+
+        updateText(
+            "pendingText",
+            "Unable to load dashboard data"
+        );
+
+    }
+
+}
+
+
+/* PAGE LOAD */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    loadDashboard
+);
+
+</script>
+
+{% endblock %}

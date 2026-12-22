@@ -1,0 +1,1101 @@
+{% extends "base.html" %}
+{% block title %}SLA Monitoring | SupportPilot{% endblock %}
+{% block content %}
+
+<style>
+
+.sla-page {
+    padding: 26px;
+    color: #172033;
+}
+
+/* HEADER */
+
+.sla-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.sla-header h1 {
+    font-size: 27px;
+    font-weight: 750;
+    margin: 0 0 7px;
+    color: #172033;
+}
+
+.sla-header p {
+    margin: 0;
+    color: #7b8497;
+    font-size: 14px;
+}
+
+.sla-live {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #e9f9f0;
+    color: #16834d;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    background: #20b56c;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(32,181,108,.5); }
+    70% { box-shadow: 0 0 0 7px rgba(32,181,108,0); }
+    100% { box-shadow: 0 0 0 0 rgba(32,181,108,0); }
+}
+
+/* KPI GRID */
+
+.sla-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.sla-kpi {
+    background: #fff;
+    border: 1px solid #edf0f5;
+    border-radius: 13px;
+    padding: 19px;
+    box-shadow: 0 3px 12px rgba(20,30,55,.035);
+    min-width: 0;
+}
+
+.sla-kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.sla-kpi-label {
+    font-size: 12px;
+    color: #788397;
+    font-weight: 650;
+}
+
+.sla-kpi-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+}
+
+.icon-blue { background: #eaf1ff; color: #4777e8; }
+.icon-green { background: #e6f8ef; color: #19945a; }
+.icon-orange { background: #fff3e4; color: #df8b28; }
+.icon-red { background: #fff0ef; color: #df514b; }
+.icon-purple { background: #f1eaff; color: #8055c8; }
+
+.sla-kpi-value {
+    font-size: 29px;
+    font-weight: 750;
+    color: #182238;
+    line-height: 1.2;
+}
+
+.sla-kpi-sub {
+    margin-top: 7px;
+    font-size: 11px;
+    color: #929bad;
+}
+
+/* PANELS */
+
+.sla-panel {
+    background: #fff;
+    border: 1px solid #edf0f5;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(20,30,55,.035);
+    margin-bottom: 23px;
+    overflow: hidden;
+}
+
+.sla-panel-header {
+    padding: 20px 22px;
+    border-bottom: 1px solid #edf0f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.sla-panel-header h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #202b40;
+}
+
+.sla-panel-header p {
+    font-size: 12px;
+    color: #929bad;
+    margin: 5px 0 0;
+}
+
+/* SLA CONFIG */
+
+.sla-config-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    padding: 20px 22px;
+}
+
+.sla-config {
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    padding: 16px;
+}
+
+.sla-config h3 {
+    font-size: 13px;
+    font-weight: 750;
+    margin: 0 0 13px;
+    color: #27344a;
+}
+
+.sla-config-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-top: 9px;
+    color: #788397;
+    gap: 8px;
+}
+
+.sla-config-row strong {
+    color: #26344a;
+}
+
+/* FILTERS */
+
+.sla-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.sla-input,
+.sla-select {
+    border: 1px solid #e3e8f0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+    outline: none;
+    background: #fff;
+    color: #26344a;
+    min-height: 37px;
+}
+
+.sla-input:focus,
+.sla-select:focus {
+    border-color: #7560cf;
+    box-shadow: 0 0 0 3px rgba(117,96,207,.1);
+}
+
+/* TABLE */
+
+.sla-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.sla-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1000px;
+}
+
+.sla-table th {
+    background: #f8f9fc;
+    color: #798397;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    padding: 14px 16px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.sla-table td {
+    padding: 15px 16px;
+    border-top: 1px solid #f0f2f6;
+    font-size: 12px;
+    color: #49566b;
+    white-space: nowrap;
+}
+
+.sla-table tbody tr:hover {
+    background: #fafaff;
+}
+
+.ticket-id {
+    font-weight: 750;
+    color: #6250b5;
+}
+
+.priority-badge,
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.priority-critical {
+    background: #fff0ef;
+    color: #d84d48;
+}
+
+.priority-high {
+    background: #fff3e4;
+    color: #d58a24;
+}
+
+.priority-medium {
+    background: #edf3ff;
+    color: #4775d5;
+}
+
+.priority-low {
+    background: #eaf8ef;
+    color: #23945a;
+}
+
+.status-active {
+    background: #edf3ff;
+    color: #4775d5;
+}
+
+.status-met {
+    background: #e8f8ef;
+    color: #1d9458;
+}
+
+.status-breached {
+    background: #fff0ef;
+    color: #d84d48;
+}
+
+.status-pending {
+    background: #f1f2f5;
+    color: #788397;
+}
+
+.countdown {
+    font-weight: 700;
+    color: #46546a;
+}
+
+.countdown.warning {
+    color: #d58a24;
+}
+
+.countdown.danger {
+    color: #d84d48;
+}
+
+.countdown.safe {
+    color: #23945a;
+}
+
+.view-ticket {
+    color: #6954bd;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.view-ticket:hover {
+    text-decoration: underline;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px 20px;
+    color: #929bad;
+}
+
+.empty-state h3 {
+    color: #354258;
+    font-size: 15px;
+}
+
+/* FOOTER */
+
+.sla-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #8993a5;
+    font-size: 11px;
+    padding: 8px 2px 20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .sla-kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .sla-config-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .sla-page {
+        padding: 16px;
+    }
+
+    .sla-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .sla-kpi {
+        padding: 14px;
+    }
+
+    .sla-kpi-value {
+        font-size: 23px;
+    }
+
+    .sla-config-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sla-panel-header {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 400px) {
+    .sla-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+
+<div class="sla-page">
+
+    <!-- HEADER -->
+
+    <div class="sla-header">
+
+        <div>
+            <h1>SLA Monitoring</h1>
+
+            <p>
+                Monitor response deadlines, resolution deadlines
+                and service-level compliance.
+            </p>
+        </div>
+
+        <div class="sla-live">
+            <span class="live-dot"></span>
+            Live Monitoring Active
+        </div>
+
+    </div>
+
+
+    <!-- KPI CARDS -->
+
+    <div class="sla-kpi-grid">
+
+        <div class="sla-kpi">
+
+            <div class="sla-kpi-top">
+                <span class="sla-kpi-label">Total SLA Tickets</span>
+                <span class="sla-kpi-icon icon-blue">▤</span>
+            </div>
+
+            <div class="sla-kpi-value" id="totalSla">
+                {{ sla_stats.total_sla_tickets | default(0) }}
+            </div>
+
+            <div class="sla-kpi-sub">
+                Tickets under SLA tracking
+            </div>
+
+        </div>
+
+
+        <div class="sla-kpi">
+
+            <div class="sla-kpi-top">
+                <span class="sla-kpi-label">SLA Met</span>
+                <span class="sla-kpi-icon icon-green">✓</span>
+            </div>
+
+            <div class="sla-kpi-value" id="slaMet">
+                {{ sla_stats.sla_met | default(0) }}
+            </div>
+
+            <div class="sla-kpi-sub">
+                Successfully completed within SLA
+            </div>
+
+        </div>
+
+
+        <div class="sla-kpi">
+
+            <div class="sla-kpi-top">
+                <span class="sla-kpi-label">SLA Active</span>
+                <span class="sla-kpi-icon icon-blue">◷</span>
+            </div>
+
+            <div class="sla-kpi-value" id="slaActive">
+                {{ sla_stats.sla_active | default(0) }}
+            </div>
+
+            <div class="sla-kpi-sub">
+                Currently being monitored
+            </div>
+
+        </div>
+
+
+        <div class="sla-kpi">
+
+            <div class="sla-kpi-top">
+                <span class="sla-kpi-label">SLA Breached</span>
+                <span class="sla-kpi-icon icon-red">!</span>
+            </div>
+
+            <div class="sla-kpi-value" id="slaBreached">
+                {{ sla_stats.sla_breached | default(0) }}
+            </div>
+
+            <div class="sla-kpi-sub">
+                Deadlines exceeded
+            </div>
+
+        </div>
+
+
+        <div class="sla-kpi">
+
+            <div class="sla-kpi-top">
+                <span class="sla-kpi-label">Nearing Deadline</span>
+                <span class="sla-kpi-icon icon-orange">⌛</span>
+            </div>
+
+            <div class="sla-kpi-value" id="slaNearing">
+                {{ sla_stats.sla_nearing_deadline | default(0) }}
+            </div>
+
+            <div class="sla-kpi-sub">
+                Tickets approaching deadlines
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SLA CONFIGURATION -->
+
+    <div class="sla-panel">
+
+        <div class="sla-panel-header">
+
+            <div>
+                <h2>Priority-Based SLA Configuration</h2>
+
+                <p>
+                    Response and resolution targets by ticket priority
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="sla-config-grid">
+
+            <div class="sla-config">
+
+                <h3>
+                    <span class="priority-badge priority-critical">
+                        Critical
+                    </span>
+                </h3>
+
+                <div class="sla-config-row">
+                    First Response
+                    <strong>15 min</strong>
+                </div>
+
+                <div class="sla-config-row">
+                    Resolution
+                    <strong>1 hour</strong>
+                </div>
+
+            </div>
+
+
+            <div class="sla-config">
+
+                <h3>
+                    <span class="priority-badge priority-high">
+                        High
+                    </span>
+                </h3>
+
+                <div class="sla-config-row">
+                    First Response
+                    <strong>30 min</strong>
+                </div>
+
+                <div class="sla-config-row">
+                    Resolution
+                    <strong>4 hours</strong>
+                </div>
+
+            </div>
+
+
+            <div class="sla-config">
+
+                <h3>
+                    <span class="priority-badge priority-medium">
+                        Medium
+                    </span>
+                </h3>
+
+                <div class="sla-config-row">
+                    First Response
+                    <strong>2 hours</strong>
+                </div>
+
+                <div class="sla-config-row">
+                    Resolution
+                    <strong>8 hours</strong>
+                </div>
+
+            </div>
+
+
+            <div class="sla-config">
+
+                <h3>
+                    <span class="priority-badge priority-low">
+                        Low
+                    </span>
+                </h3>
+
+                <div class="sla-config-row">
+                    First Response
+                    <strong>4 hours</strong>
+                </div>
+
+                <div class="sla-config-row">
+                    Resolution
+                    <strong>24 hours</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TICKET MONITORING TABLE -->
+
+    <div class="sla-panel">
+
+        <div class="sla-panel-header">
+
+            <div>
+                <h2>SLA Ticket Monitoring</h2>
+
+                <p>
+                    Track first response and resolution deadlines
+                </p>
+            </div>
+
+
+            <div class="sla-filters">
+
+                <input
+                    type="text"
+                    class="sla-input"
+                    id="ticketSearch"
+                    placeholder="Search ticket ID or category..."
+                >
+
+                <select
+                    class="sla-select"
+                    id="statusFilter"
+                >
+
+                    <option value="all">All SLA Status</option>
+
+                    <option value="Active">Active</option>
+
+                    <option value="SLA Met">SLA Met</option>
+
+                    <option value="SLA Breached">SLA Breached</option>
+
+                </select>
+
+
+                <select
+                    class="sla-select"
+                    id="priorityFilter"
+                >
+
+                    <option value="all">All Priorities</option>
+
+                    <option value="Critical">Critical</option>
+
+                    <option value="High">High</option>
+
+                    <option value="Medium">Medium</option>
+
+                    <option value="Low">Low</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <div class="sla-table-wrapper">
+
+            <table class="sla-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Ticket ID</th>
+
+                        <th>Category</th>
+
+                        <th>Priority</th>
+
+                        <th>First Response SLA</th>
+
+                        <th>Resolution SLA</th>
+
+                        <th>Overall Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="slaTableBody">
+
+                    {% for ticket in tickets %}
+
+                    <tr
+                        class="sla-row"
+                        data-ticket="{{ ticket.id }}"
+                        data-category="{{ ticket.category | lower }}"
+                        data-priority="{{ ticket.priority }}"
+                        data-status="{{ ticket.sla_status }}"
+                    >
+
+                        <td>
+                            <span class="ticket-id">
+                                #{{ ticket.id }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            {{ ticket.category }}
+                        </td>
+
+
+                        <td>
+
+                            <span class="priority-badge priority-{{ ticket.priority | lower }}">
+                                {{ ticket.priority }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <div
+                                class="countdown"
+                                data-countdown="response"
+                                data-seconds="{{ ticket.response_remaining_seconds if ticket.response_remaining_seconds is not none else '' }}"
+                            >
+                                {% if ticket.sla_response_status == 'SLA Met' %}
+                                    Completed
+                                {% elif ticket.sla_response_status == 'SLA Breached' %}
+                                    Breached
+                                {% else %}
+                                    {{ ticket.response_remaining_display }}
+                                {% endif %}
+                            </div>
+
+                            <small>
+                                {{ ticket.sla_response_status }}
+                            </small>
+
+                        </td>
+
+
+                        <td>
+
+                            <div
+                                class="countdown"
+                                data-countdown="resolution"
+                                data-seconds="{{ ticket.resolution_remaining_seconds if ticket.resolution_remaining_seconds is not none else '' }}"
+                            >
+                                {% if ticket.sla_resolution_status == 'SLA Met' %}
+                                    Completed
+                                {% elif ticket.sla_resolution_status == 'SLA Breached' %}
+                                    Breached
+                                {% else %}
+                                    {{ ticket.resolution_remaining_display }}
+                                {% endif %}
+                            </div>
+
+                            <small>
+                                {{ ticket.sla_resolution_status }}
+                            </small>
+
+                        </td>
+
+
+                        <td>
+
+                            {% if ticket.sla_status == 'SLA Met' %}
+
+                                <span class="status-badge status-met">
+                                    SLA Met
+                                </span>
+
+                            {% elif ticket.sla_status == 'SLA Breached' %}
+
+                                <span class="status-badge status-breached">
+                                    SLA Breached
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge status-active">
+                                    Active
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            <a
+                                href="{{ url_for('ticket_details', ticket_id=ticket.id) }}"
+                                class="view-ticket"
+                            >
+                                View Ticket →
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="7">
+
+                            <div class="empty-state">
+
+                                <h3>No SLA tickets available</h3>
+
+                                <p>
+                                    Create a ticket to start SLA monitoring.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="sla-footer">
+
+        <span>
+            SupportPilot monitoring is active.
+        </span>
+
+        <span id="lastUpdated">
+            Last updated: Just now
+        </span>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* ==========================================
+   LIVE COUNTDOWN
+========================================== */
+
+function formatRemainingTime(seconds) {
+
+    if (seconds < 0) {
+
+        const overdue = Math.abs(seconds);
+
+        const minutes = Math.floor(overdue / 60);
+
+        const secs = overdue % 60;
+
+        return `Overdue ${minutes}m ${secs}s`;
+
+    }
+
+    const hours = Math.floor(seconds / 3600);
+
+    const minutes = Math.floor(
+        (seconds % 3600) / 60
+    );
+
+    const secs = seconds % 60;
+
+    if (hours > 0) {
+        return `${hours}h ${minutes}m ${secs}s`;
+    }
+
+    return `${minutes}m ${secs}s`;
+
+}
+
+
+function updateCountdowns() {
+
+    document.querySelectorAll("[data-countdown]").forEach(
+        element => {
+
+            const raw = element.dataset.seconds;
+
+            if (raw === "") {
+                return;
+            }
+
+            let seconds = Number(raw);
+
+            if (!Number.isFinite(seconds)) {
+                return;
+            }
+
+            seconds -= 1;
+
+            element.dataset.seconds = seconds;
+
+            element.textContent = formatRemainingTime(
+                seconds
+            );
+
+            element.classList.remove(
+                "safe",
+                "warning",
+                "danger"
+            );
+
+            if (seconds < 0) {
+
+                element.classList.add("danger");
+
+            } else if (seconds <= 900) {
+
+                element.classList.add("warning");
+
+            } else {
+
+                element.classList.add("safe");
+
+            }
+
+        }
+    );
+
+}
+
+
+setInterval(updateCountdowns, 1000);
+
+
+/* ==========================================
+   TABLE SEARCH AND FILTER
+========================================== */
+
+function filterSlaTable() {
+
+    const search = document
+        .getElementById("ticketSearch")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const status = document
+        .getElementById("statusFilter")
+        .value;
+
+    const priority = document
+        .getElementById("priorityFilter")
+        .value;
+
+    document.querySelectorAll(".sla-row").forEach(
+        row => {
+
+            const ticket = row.dataset.ticket.toLowerCase();
+
+            const category = row.dataset.category;
+
+            const rowStatus = row.dataset.status;
+
+            const rowPriority = row.dataset.priority;
+
+            const searchMatch =
+                ticket.includes(search) ||
+                category.includes(search);
+
+            const statusMatch =
+                status === "all" ||
+                rowStatus === status;
+
+            const priorityMatch =
+                priority === "all" ||
+                rowPriority === priority;
+
+            row.style.display = (
+                searchMatch &&
+                statusMatch &&
+                priorityMatch
+            ) ? "" : "none";
+
+        }
+    );
+
+}
+
+
+document.getElementById("ticketSearch")
+    .addEventListener("input", filterSlaTable);
+
+document.getElementById("statusFilter")
+    .addEventListener("change", filterSlaTable);
+
+document.getElementById("priorityFilter")
+    .addEventListener("change", filterSlaTable);
+
+
+/* ==========================================
+   LIVE SLA STATISTICS REFRESH
+========================================== */
+
+async function refreshSlaData() {
+
+    try {
+
+        const response = await fetch("/sla-data");
+
+        if (!response.ok) {
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            return;
+        }
+
+        const stats = data.stats;
+
+        document.getElementById("totalSla").textContent =
+            stats.total_sla_tickets ?? 0;
+
+        document.getElementById("slaMet").textContent =
+            stats.sla_met ?? 0;
+
+        document.getElementById("slaActive").textContent =
+            stats.sla_active ?? 0;
+
+        document.getElementById("slaBreached").textContent =
+            stats.sla_breached ?? 0;
+
+        document.getElementById("slaNearing").textContent =
+            stats.sla_nearing_deadline ?? 0;
+
+        document.getElementById("lastUpdated").textContent =
+            "Last updated: " + new Date().toLocaleTimeString();
+
+    } catch (error) {
+
+        console.error(
+            "SLA refresh error:",
+            error
+        );
+
+    }
+
+}
+
+
+// Refresh statistics every 10 seconds.
+setInterval(refreshSlaData, 10000);
+
+</script>
+
+{% endblock %}

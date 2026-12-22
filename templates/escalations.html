@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+{% block title %}Escalation Monitoring | SupportPilot{% endblock %}
+{% block breadcrumb %}Escalation Monitoring{% endblock %}
+{% block head %}
+<style>
+.escalation-page {
+    padding: 10px 0 25px;
+}
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h2 {
+    font-size: 25px;
+    font-weight: 750;
+    color: #172554;
+}
+
+.page-heading p {
+    color: #64748b;
+    margin-top: 6px;
+}
+
+.esc-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.esc-card {
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, .04);
+}
+
+.esc-card .label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.esc-card h3 {
+    font-size: 28px;
+    font-weight: 750;
+    color: #172554;
+    margin: 12px 0 0;
+}
+
+.esc-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    margin-bottom: 13px;
+    font-size: 19px;
+}
+
+.esc-icon.red { background: #fee2e2; color: #dc2626; }
+.esc-icon.orange { background: #ffedd5; color: #ea580c; }
+.esc-icon.blue { background: #dbeafe; color: #2563eb; }
+.esc-icon.green { background: #dcfce7; color: #16a34a; }
+
+.esc-panel {
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, .04);
+}
+
+.esc-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.esc-panel-header h4 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #172554;
+    margin: 0;
+}
+
+.esc-table-wrap {
+    overflow-x: auto;
+}
+
+.esc-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.esc-table th {
+    padding: 13px 12px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.esc-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+    color: #334155;
+}
+
+.esc-table tr:last-child td {
+    border-bottom: none;
+}
+
+.priority,
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.priority-critical { background: #fee2e2; color: #b91c1c; }
+.priority-high { background: #ffedd5; color: #c2410c; }
+.priority-medium { background: #fef3c7; color: #92400e; }
+.priority-low { background: #dcfce7; color: #15803d; }
+
+.status-escalated { background: #fee2e2; color: #b91c1c; }
+.status-open { background: #dbeafe; color: #1d4ed8; }
+.status-progress { background: #fef3c7; color: #92400e; }
+.status-resolved { background: #dcfce7; color: #15803d; }
+
+.confidence {
+    font-weight: 700;
+}
+
+.confidence-low { color: #dc2626; }
+.confidence-good { color: #16a34a; }
+
+.view-btn {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 7px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.view-btn:hover {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px 15px;
+    color: #64748b;
+}
+
+.empty-state i {
+    font-size: 35px;
+    color: #16a34a;
+    display: block;
+    margin-bottom: 12px;
+}
+
+@media(max-width: 900px) {
+    .esc-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 550px) {
+    .esc-summary {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="escalation-page">
+
+    <div class="page-heading">
+        <h2>Escalation Monitoring</h2>
+        <p>Monitor tickets that require human intervention and priority-based attention.</p>
+    </div>
+
+    {% set total = tickets|length %}
+    {% set critical_count = tickets|selectattr('priority', 'equalto', 'Critical')|list|length %}
+    {% set high_count = tickets|selectattr('priority', 'equalto', 'High')|list|length %}
+    {% set human_count = tickets|selectattr('customer_requested_human')|list|length %}
+
+    <div class="esc-summary">
+
+        <div class="esc-card">
+            <div class="esc-icon red">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="label">Escalated Tickets</div>
+            <h3>{{ total }}</h3>
+        </div>
+
+        <div class="esc-card">
+            <div class="esc-icon orange">
+                <i class="bi bi-lightning-charge"></i>
+            </div>
+            <div class="label">Critical Priority</div>
+            <h3>{{ critical_count }}</h3>
+        </div>
+
+        <div class="esc-card">
+            <div class="esc-icon blue">
+                <i class="bi bi-flag"></i>
+            </div>
+            <div class="label">High Priority</div>
+            <h3>{{ high_count }}</h3>
+        </div>
+
+        <div class="esc-card">
+            <div class="esc-icon green">
+                <i class="bi bi-person-check"></i>
+            </div>
+            <div class="label">Human Requested</div>
+            <h3>{{ human_count }}</h3>
+        </div>
+
+    </div>
+
+
+    <div class="esc-panel">
+
+        <div class="esc-panel-header">
+            <h4>
+                <i class="bi bi-list-ul"></i>
+                Escalated Ticket Queue
+            </h4>
+
+            <span class="status-badge status-escalated">
+                {{ total }} Tickets
+            </span>
+        </div>
+
+        {% if tickets %}
+
+        <div class="esc-table-wrap">
+
+            <table class="esc-table">
+
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>AI Confidence</th>
+                        <th>Resolution</th>
+                        <th>Human Request</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for ticket in tickets %}
+
+                    {% set priority = ticket.priority|default('Medium')|lower %}
+                    {% set status = ticket.status|default('Open')|lower %}
+
+                    <tr>
+
+                        <td>
+                            <strong>#{{ ticket.id }}</strong>
+                        </td>
+
+                        <td>{{ ticket.category|default('General') }}</td>
+
+                        <td>
+                            <span class="priority priority-{{ priority }}">
+                                {{ ticket.priority|default('Medium') }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="confidence {% if (ticket.confidence|default(0)|float) < 70 %}confidence-low{% else %}confidence-good{% endif %}">
+                                {{ "%.1f"|format(ticket.confidence|default(0)|float) }}%
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if ticket.resolution_success %}
+                                <span class="status-badge status-resolved">Success</span>
+                            {% else %}
+                                <span class="status-badge status-escalated">Pending / Failed</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if ticket.customer_requested_human %}
+                                <span class="status-badge status-escalated">Yes</span>
+                            {% else %}
+                                <span class="status-badge status-open">No</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="status-badge
+                                {% if status == 'escalated' %}status-escalated
+                                {% elif status == 'resolved' %}status-resolved
+                                {% elif status == 'in progress' %}status-progress
+                                {% else %}status-open{% endif %}">
+                                {{ ticket.status|default('Open') }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('ticket_details', ticket_id=ticket.id) }}"
+                               class="view-btn">
+                                View Ticket
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <i class="bi bi-check-circle"></i>
+            <h5>No Escalated Tickets</h5>
+            <p>There are currently no tickets requiring escalation.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics | SupportPilot{% endblock %}
+
+{% block content %}
+
+<style>
+.analytics-container {
+    padding: 24px;
+}
+
+.analytics-header {
+    margin-bottom: 25px;
+}
+
+.analytics-header h1 {
+    font-size: 27px;
+    font-weight: 700;
+    color: #172554;
+}
+
+.analytics-header p {
+    color: #64748b;
+    margin-top: 5px;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.kpi-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    border: 1px solid #e8edf5;
+}
+
+.kpi-card h3 {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.kpi-card h2 {
+    font-size: 29px;
+    color: #172554;
+    font-weight: 700;
+}
+
+.kpi-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    font-size: 19px;
+}
+
+.icon-blue { background: #dbeafe; color: #2563eb; }
+.icon-green { background: #dcfce7; color: #16a34a; }
+.icon-red { background: #fee2e2; color: #dc2626; }
+.icon-purple { background: #ede9fe; color: #7c3aed; }
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.chart-card {
+    background: #fff;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #e8edf5;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    min-width: 0;
+}
+
+.chart-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #172554;
+    margin-bottom: 5px;
+}
+
+.chart-card p {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 18px;
+}
+
+.chart-wrapper {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+@media(max-width: 1000px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .analytics-container {
+        padding: 14px;
+    }
+
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="analytics-container">
+
+    <div class="analytics-header">
+        <h1>Analytics Overview</h1>
+        <p>Monitor ticket performance, AI resolutions and escalation trends.</p>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+
+        <div class="kpi-card">
+            <div class="kpi-icon icon-blue">
+                <i class="bi bi-ticket-perforated"></i>
+            </div>
+            <h3>Total Tickets</h3>
+            <h2>{{ analytics.total_tickets | default(0) }}</h2>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-icon icon-green">
+                <i class="bi bi-robot"></i>
+            </div>
+            <h3>AI Resolutions</h3>
+            <h2>{{ analytics.ai_resolutions | default(0) }}</h2>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-icon icon-red">
+                <i class="bi bi-person-exclamation"></i>
+            </div>
+            <h3>Human Escalations</h3>
+            <h2>{{ analytics.human_escalations | default(0) }}</h2>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-icon icon-purple">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <h3>Avg. Resolution Time</h3>
+            <h2>
+                {% if analytics.avg_resolution_time is not none %}
+                    {{ analytics.avg_resolution_time }} min
+                {% else %}
+                    N/A
+                {% endif %}
+            </h2>
+        </div>
+
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-grid">
+
+        <div class="chart-card">
+            <h3>Ticket Trend</h3>
+            <p>Daily ticket submission overview</p>
+            <div class="chart-wrapper">
+                <canvas id="ticketTrendChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Ticket Status Distribution</h3>
+            <p>Distribution of tickets by current status</p>
+            <div class="chart-wrapper">
+                <canvas id="ticketStatusChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Category-wise Tickets</h3>
+            <p>Number of tickets across service categories</p>
+            <div class="chart-wrapper">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Priority-wise Tickets</h3>
+            <p>Ticket distribution based on priority level</p>
+            <div class="chart-wrapper">
+                <canvas id="priorityChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ANALYTICS DATA -->
+<script id="analytics-data" type="application/json">
+    {{ analytics | tojson }}
+</script>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Read Flask analytics data safely
+    const analyticsElement = document.getElementById("analytics-data");
+
+    let analyticsData = {};
+
+    try {
+        analyticsData = JSON.parse(analyticsElement.textContent);
+    } catch (error) {
+        console.error("Analytics JSON parsing error:", error);
+    }
+
+    // 1. TICKET TREND LINE CHART
+    const trend = analyticsData.ticket_trend || {};
+
+    new Chart(document.getElementById("ticketTrendChart"), {
+        type: "line",
+        data: {
+            labels: trend.labels || [],
+            datasets: [{
+                label: "Tickets",
+                data: trend.values || [],
+                borderColor: "#6366f1",
+                backgroundColor: "rgba(99,102,241,0.12)",
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+    // 2. TICKET STATUS PIE CHART
+    const status = analyticsData.ticket_status || {};
+
+    new Chart(document.getElementById("ticketStatusChart"), {
+        type: "pie",
+        data: {
+            labels: Object.keys(status),
+            datasets: [{
+                data: Object.values(status),
+                backgroundColor: [
+                    "#3b82f6",
+                    "#f59e0b",
+                    "#22c55e",
+                    "#ef4444",
+                    "#8b5cf6"
+                ],
+                borderWidth: 2,
+                borderColor: "#ffffff"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+    // 3. CATEGORY-WISE HORIZONTAL BAR CHART
+    const category = analyticsData.category_wise || {};
+
+    new Chart(document.getElementById("categoryChart"), {
+        type: "bar",
+        data: {
+            labels: Object.keys(category),
+            datasets: [{
+                label: "Tickets",
+                data: Object.values(category),
+                backgroundColor: "#6366f1",
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+    // 4. PRIORITY-WISE HORIZONTAL BAR CHART
+    const priority = analyticsData.priority_wise || {};
+
+    new Chart(document.getElementById("priorityChart"), {
+        type: "bar",
+        data: {
+            labels: Object.keys(priority),
+            datasets: [{
+                label: "Tickets",
+                data: Object.values(priority),
+                backgroundColor: [
+                    "#dc2626",
+                    "#f97316",
+                    "#eab308",
+                    "#22c55e"
+                ],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+{% endblock %}
