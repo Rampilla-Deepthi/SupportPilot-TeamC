@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket Queue | SupportPilot{% endblock %}
+{% block breadcrumb %}Ticket Queue{% endblock %}
+
+{% block content %}
+
+<section class="sp-page-heading">
+    <div>
+        <div class="sp-eyebrow">CUSTOMER SUPPORT</div>
+        <h1>Ticket Queue</h1>
+        <p>Search, filter and manage all customer support tickets.</p>
+    </div>
+</section>
+
+<section class="sp-panel sp-ticket-panel">
+
+    <div class="sp-panel-heading sp-ticket-heading">
+
+        <div>
+            <div class="sp-eyebrow">CUSTOMER SUPPORT</div>
+            <h2>All Tickets</h2>
+            <p>View and manage customer support tickets.</p>
+        </div>
+
+        <span class="sp-ticket-count">
+            {{ total_tickets }} total
+        </span>
+
+    </div>
+
+    <!-- Filters -->
+    <div class="sp-filters">
+
+        <div class="sp-search">
+            <i class="bi bi-search"></i>
+
+            <input
+                type="search"
+                id="ticketSearch"
+                placeholder="Search ticket ID, customer or complaint">
+        </div>
+
+        <select id="categoryFilter">
+            <option value="">All categories</option>
+            <option>Network Connectivity</option>
+            <option>Billing & Payments</option>
+            <option>Internet Speed</option>
+            <option>Data Caps & Usage</option>
+            <option>Customer Service</option>
+            <option>Other / Human Review</option>
+        </select>
+
+        <select id="serviceTypeFilter">
+            <option value="">All services</option>
+            <option value="Mobile">Mobile</option>
+            <option value="Broadband">Broadband</option>
+            <option value="DTH">DTH</option>
+            <option value="Landline">Landline</option>
+        </select>
+
+        <select id="severityFilter">
+            <option value="">All severities</option>
+            <option>Critical</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+        </select>
+
+        <select id="priorityFilter">
+            <option value="">All priorities</option>
+            <option>P1</option>
+            <option>P2</option>
+            <option>P3</option>
+            <option>P4</option>
+        </select>
+
+        <!-- Resolution Time Filter -->
+        <select id="periodFilter" aria-label="Resolution time period">
+
+            <option value="all"
+                {% if selected_period == "all" %}selected{% endif %}>
+                All Time
+            </option>
+
+            <option value="24h"
+                {% if selected_period == "24h" %}selected{% endif %}>
+                Last 24 Hours
+            </option>
+
+            <option value="48h"
+                {% if selected_period == "48h" %}selected{% endif %}>
+                Last 48 Hours
+            </option>
+
+            <option value="7d"
+                {% if selected_period == "7d" %}selected{% endif %}>
+                Last 7 Days
+            </option>
+
+        </select>
+
+        <button
+            class="sp-reset-btn"
+            id="resetFilters"
+            type="button">
+            Reset
+        </button>
+
+    </div>
+
+    <div
+        id="ticketStatusMessage"
+        class="sp-status-message"
+        role="status">
+    </div>
+
+    <!-- Ticket Table -->
+    <div class="table-responsive">
+
+        <table class="table sp-table">
+
+            <thead>
+                <tr>
+                    <th>Ticket</th>
+                    <th>Customer Name</th>
+                    <th>Service Type</th>
+                    <th>Complaint</th>
+                    <th>Category</th>
+                    <th>Confidence</th>
+                    <th>Severity</th>
+                    <th>Priority</th>
+                    <th>Classification</th>
+                    <th>Ticket Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for ticket in tickets %}
+
+                <tr data-customer-phone="{{ ticket.customer_phone or '' }}">
+
+                    <td>
+                        <a
+                            class="sp-ticket-id"
+                            href="{{ url_for('ticket_details', ticket_id=ticket.id) }}">
+                            #{{ ticket.id }}
+                        </a>
+                    </td>
+
+                    <td>
+                        {{ ticket.customer_name or "Not provided" }}
+                    </td>
+
+                    <td>
+                        {{ ticket.service_type or "Not provided" }}
+                    </td>
+
+                    <td
+                        class="sp-complaint-cell"
+                        title="{{ ticket.complaint }}">
+                        {{ ticket.complaint }}
+                    </td>
+
+                    <td>
+                        {{ ticket.category }}
+                    </td>
+
+                    <td>
+                        {% if ticket.confidence is not none %}
+                            {{ "%.1f"|format(ticket.confidence) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="sp-pill severity-{{ (ticket.severity or 'na')|lower }}">
+                            {{ ticket.severity or "N/A" }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="sp-priority">
+                            {{ ticket.priority or "N/A" }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ ticket.status or "N/A" }}
+                    </td>
+
+                    <td>
+
+                        <select
+                            class="sp-status-select ticket-status-select"
+                            data-ticket-id="{{ ticket.id }}">
+
+                            {% for status in [
+                                "Open",
+                                "In Progress",
+                                "Resolved",
+                                "Escalated"
+                            ] %}
+
+                            <option
+                                value="{{ status }}"
+                                {% if ticket.ticket_status == status %}selected{% endif %}>
+                                {{ status }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </td>
+
+                    <td class="sp-date">
+                        {{ ticket.created_at or "N/A" }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="11" class="sp-empty">
+                        No tickets found for the selected period.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+// ----------------------------------
+// Ticket Search and Filters
+// ----------------------------------
+
+const search = document.getElementById("ticketSearch");
+
+const category = document.getElementById("categoryFilter");
+
+const serviceType = document.getElementById("serviceTypeFilter");
+
+const severity = document.getElementById("severityFilter");
+
+const priority = document.getElementById("priorityFilter");
+
+const period = document.getElementById("periodFilter");
+
+const rows = [
+    ...document.querySelectorAll(".sp-table tbody tr")
+];
+
+
+function filterRows() {
+
+    rows.forEach(row => {
+
+        // Ignore empty table message
+        if (row.cells.length !== 11) {
+            return;
+        }
+
+        const searchText = (
+            row.innerText + " " +
+            (row.dataset.customerPhone || "")
+        ).toLowerCase();
+
+        const matchesSearch = searchText.includes(
+            search.value.trim().toLowerCase()
+        );
+
+        const matchesCategory =
+            !category.value ||
+            row.cells[4].innerText.trim() === category.value;
+
+        const matchesService =
+            !serviceType.value ||
+            row.cells[2].innerText.trim() === serviceType.value;
+
+        const matchesSeverity =
+            !severity.value ||
+            row.cells[6].innerText.trim() === severity.value;
+
+        const matchesPriority =
+            !priority.value ||
+            row.cells[7].innerText.trim() === priority.value;
+
+        row.hidden = !(
+            matchesSearch &&
+            matchesCategory &&
+            matchesService &&
+            matchesSeverity &&
+            matchesPriority
+        );
+
+    });
+
+}
+
+
+// Search
+search.addEventListener("input", filterRows);
+
+
+// Other filters
+[
+    category,
+    serviceType,
+    severity,
+    priority
+].forEach(filter => {
+
+    filter.addEventListener("change", filterRows);
+
+});
+
+
+// ----------------------------------
+// Resolution Time Filter
+// ----------------------------------
+
+period.addEventListener("change", function () {
+
+    window.location.href =
+        `/tickets?period=${encodeURIComponent(this.value)}`;
+
+});
+
+
+// ----------------------------------
+// Reset Filters
+// ----------------------------------
+
+document.getElementById("resetFilters")
+.addEventListener("click", function () {
+
+    search.value = "";
+
+    category.value = "";
+
+    serviceType.value = "";
+
+    severity.value = "";
+
+    priority.value = "";
+
+    if (period.value !== "all") {
+
+        window.location.href = "/tickets?period=all";
+
+        return;
+
+    }
+
+    filterRows();
+
+});
+
+
+// ----------------------------------
+// Update Ticket Status
+// ----------------------------------
+
+document.querySelectorAll(".ticket-status-select")
+.forEach(select => {
+
+    select.dataset.previousStatus = select.value;
+
+    select.addEventListener("change", async function () {
+
+        const ticketId = this.dataset.ticketId;
+
+        const previousStatus = this.dataset.previousStatus;
+
+        const newStatus = this.value;
+
+        const formData = new FormData();
+
+        formData.append("ticket_status", newStatus);
+
+        this.disabled = true;
+
+        try {
+
+            const response = await fetch(
+                `/update-ticket-status/${ticketId}`,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.error || "Unable to update ticket status."
+                );
+
+            }
+
+            this.dataset.previousStatus = newStatus;
+
+            const message = document.getElementById(
+                "ticketStatusMessage"
+            );
+
+            message.textContent =
+                `Ticket #${ticketId} updated to ${newStatus}.`;
+
+            message.className =
+                "sp-status-message success";
+
+        }
+
+        catch (error) {
+
+            this.value = previousStatus;
+
+            const message = document.getElementById(
+                "ticketStatusMessage"
+            );
+
+            message.textContent = error.message;
+
+            message.className =
+                "sp-status-message error";
+
+        }
+
+        finally {
+
+            this.disabled = false;
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}
