@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | TelcoAssist</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body class="auth-page">
+
+<div class="auth-layout">
+
+    <section class="auth-left">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M32 12v40"></path>
+                    <path d="M25 52h14"></path>
+                    <circle cx="32" cy="12" r="4"></circle>
+                    <path d="M23 25c-5 5-5 13 0 18"></path>
+                    <path d="M41 25c5 5 5 13 0 18"></path>
+                    <path d="M16 18c-9 9-9 23 0 32"></path>
+                    <path d="M48 18c9 9 9 23 0 32"></path>
+                </svg>
+            </div>
+
+            <div class="brand-text">
+                <h1>TelcoAssist</h1>
+                <span>POWERED BY SUPPORTPILOT</span>
+            </div>
+        </div>
+
+        <div class="robot-area">
+            <img
+                src="{{ url_for('static', filename='css/static/images/telcoassist_robot_reference.jpg') }}"
+                alt="TelcoAssist AI Assistant"
+                class="robot-image"
+            >
+        </div>
+
+        <div class="hero-content">
+            <h2>
+                Smarter Support.<br>
+                <span>Faster Resolution.</span>
+            </h2>
+
+            <p>
+                Experience intelligent telecom support with AI-powered
+                ticket classification, smart resolution suggestions
+                and seamless customer support.
+            </p>
+        </div>
+
+    </section>
+
+    <section class="auth-right">
+
+        <div class="auth-card">
+
+            <div class="auth-heading">
+                <h2>Welcome Back!</h2>
+                <p>Log in to continue to your workspace.</p>
+            </div>
+
+            <div class="auth-tabs">
+                <a href="{{ url_for('login') }}" class="auth-tab active">
+                    Login
+                </a>
+
+                <a href="{{ url_for('signup') }}" class="auth-tab">
+                    Sign Up
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="auth-messages">
+                        {% for category, message in messages %}
+                            <div class="auth-alert {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        value="{{ request.form.get('email', '') }}"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <div class="password-field">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="togglePassword('password', this)"
+                        >
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div class="auth-options">
+                    <label class="remember-option">
+                        <input
+                            type="checkbox"
+                            name="remember"
+                            value="yes"
+                        >
+                        <span>Remember me</span>
+                    </label>
+
+                    <a href="#" class="forgot-link">
+                        Forgot password?
+                    </a>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Login <span>⟶</span>
+                </button>
+
+            </form>
+
+            <div class="auth-switch">
+                Don't have an account?
+                <a href="{{ url_for('signup') }}">Create Account</a>
+            </div>
+
+            <div class="auth-security">
+                <span class="security-icon">🔒</span>
+                Secure access powered by JWT Authentication
+            </div>
+
+            <div class="auth-copyright">
+                © 2026 TelcoAssist · Powered by SupportPilot
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+function togglePassword(inputId, button) {
+    const input = document.getElementById(inputId);
+
+    if (input.type === "password") {
+        input.type = "text";
+        button.textContent = "Hide";
+    } else {
+        input.type = "password";
+        button.textContent = "Show";
+    }
+}
+</script>
+
+</body>
+</html>
