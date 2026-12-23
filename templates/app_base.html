@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | SupportPilot{% endblock %}
+{% block head %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+{% endblock %}
+{% block body %}
+<div class="shell">
+  <aside>
+    <div class="brand"><span><i class="bi bi-broadcast-pin"></i></span><div><b>SupportPilot</b><small>TELECOM OPERATIONS</small></div></div>
+    <nav aria-label="Workspace">
+      <p>WORKSPACE</p>
+      {% for key, label, href, icon in [("overview","Overview","/overview","columns-gap"), ("new","Create Ticket","/tickets/new","plus-square"), ("dashboard","Dashboard","/dashboard","speedometer2"), ("queue","Ticket Queue","/tickets","ticket-perforated"), ("analytics","Analytics","/analytics","bar-chart"), ("escalations","Escalation Monitoring","/escalations","exclamation-triangle"), ("sla","SLA Monitoring","/sla","clock-history")] %}
+      {% if user.role == "admin" or key not in ["analytics","escalations"] %}
+      <a href="{{ href }}" class="{{ 'active' if active == key }}"><i class="bi bi-{{ icon }}"></i>{{ label }}</a>
+      {% endif %}{% endfor %}
+    </nav>
+    <footer>● Application Online<small>SupportPilot · Team C</small></footer>
+  </aside>
+  <div class="main">
+    <header>
+      <span>Workspace › <b>{{ title }}</b></span>
+      <span class="right"><i class="bi bi-shield-check"></i> Support Workspace
+        <span class="avatar" title="{{ user.name }}">{{ user.name[:2]|upper }}</span>
+        <button class="btn btn-sm btn-outline-secondary" id="logout">Log out</button></span>
+    </header>
+    <main>{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/tickets.js') }}"></script>{% endblock %}

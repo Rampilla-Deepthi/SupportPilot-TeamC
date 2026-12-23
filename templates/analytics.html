@@ -1,0 +1,15 @@
+{% extends "app_base.html" %}
+{% block content %}
+<h1>Analytics</h1><p>Calculated from every ticket in the database, including demo records.</p>
+<div class="row g-4">{% for c in charts %}<div class="col-xl-6"><div class="tile"><h4>{{ c.title }}</h4><div style="height:280px"><canvas data-chart='{{ c|tojson }}' aria-label="{{ c.title }}" role="img"></canvas></div></div></div>{% endfor %}</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.querySelectorAll("[data-chart]").forEach((el) => {
+  const c = JSON.parse(el.dataset.chart);
+  new Chart(el, { type: c.type,
+    data: { labels: c.labels, datasets: [{ label: c.title, data: c.values, borderColor: "#3b7b8b",
+      backgroundColor: c.type === "doughnut" ? ["#3f8f68", "#c4555f"] : "#3b7b8b" }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: c.type === "doughnut" } } } });
+});
+</script>
+{% endblock %}

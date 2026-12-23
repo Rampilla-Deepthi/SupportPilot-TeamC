@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% block content %}
+<h1>Escalation monitoring</h1><p>IDs starting with DEMO- are simulated and do not exist in Jira.</p>
+<div class="tile table-responsive"><table class="table">
+<tr><th>Ticket</th><th>Customer</th><th>Complaint</th><th>AI diagnosis</th><th>Confidence</th><th>Jira ID</th><th>Status</th></tr>
+{% for t in tickets %}<tr><td class="text-nowrap"><a href="/tickets/{{ t.id }}">{{ t.code }}</a>{% if t.is_demo %} <span class="badge text-bg-info">Demo</span>{% endif %}</td>
+<td>{{ t.customer_name }}<br>{{ t.email }}<br>{{ t.phone }}</td><td>{{ t.description }}</td><td>{{ t.predicted_category }}<br>{{ t.priority }} ({{ t.diagnosis_confidence }}%)</td>
+<td class="text-danger">{{ t.confidence }}%</td><td>{{ t.jira_id or "Not filed" }}</td><td>{{ t.status }}</td></tr>
+{% else %}<tr><td colspan="7">No escalated tickets.</td></tr>{% endfor %}</table></div>
+{% endblock %}
