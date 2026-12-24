@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<h1>Ticket queue</h1><p>Search and filters arrive in Phase 4.</p>
+<div class="tile table-responsive"><table class="table align-middle">
+<tr><th>Ticket ID</th><th>Customer</th><th>Complaint</th><th>Category</th><th>Status</th><th>Created (UTC)</th></tr>
+{% for t in tickets %}<tr><td><a href="/tickets/{{ t.id }}">{{ t.code }}</a></td><td>{{ t.customer_name }}</td><td>{{ t.subject }}</td><td>{{ t.category }}</td><td>{{ t.status }}</td><td>{{ t.created_at.strftime('%d %b %Y %H:%M') }}</td></tr>
+{% else %}<tr><td colspan="6">No tickets yet. <a href="/tickets/new">Create your first ticket</a>.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

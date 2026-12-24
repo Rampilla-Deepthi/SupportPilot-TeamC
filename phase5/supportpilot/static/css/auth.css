@@ -1,0 +1,31 @@
+body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:#fff;background:linear-gradient(120deg,#17305a,#1d3a69 55%,#2b5f91)}
+.auth{display:grid;grid-template-columns:1.2fr 1fr;gap:6vw;min-height:100vh;padding:24px 2.4vw;align-items:center}
+.brand{display:flex;gap:18px;align-items:center}
+.logo{display:grid;place-items:center;width:80px;height:80px;border-radius:22px;background:linear-gradient(135deg,#5bbdf5,#3d84e6);font-size:1.6rem}
+h1{font-size:clamp(2rem,3.4vw,3rem);font-weight:800;margin:0}
+.brand p{margin:0;font-size:.8rem;font-weight:800;letter-spacing:.18em;color:#cfe3fa}
+.robot{display:block;width:min(100%,460px);margin:32px auto;box-shadow:0 20px 50px #0b1c3a55}
+h2{font-size:clamp(2rem,3.5vw,3.2rem);font-weight:800;line-height:1.15}
+h2 span{color:#6cc9f2}
+.lead-text{max-width:66ch;color:#d5e4f7}
+.glass{width:100%;max-width:600px;justify-self:end;padding:28px clamp(18px,3vw,42px);border-radius:28px;background:#ffffff1c;border:1px solid #ffffff33;backdrop-filter:blur(14px);text-align:center}
+.glass h3{font-size:2.2rem;font-weight:800}
+.sub{color:#cfe0f5}
+.tabs{display:flex;padding:5px;border-radius:16px;background:#14305799;margin-bottom:20px}
+.tabs button{flex:1;border:0;border-radius:12px;padding:14px;background:none;color:#dceafb;font-weight:600}
+.tabs button.active{background:#fff;color:#1f4a80}
+.field{text-align:left;margin-bottom:12px}
+label{font-size:.9rem;font-weight:600;margin-bottom:6px}
+.box{display:flex;border-radius:14px;background:#17365f99;border:1px solid #ffffff2e}
+.box:focus-within{border-color:#6cc9f2;box-shadow:0 0 0 3px #6cc9f233}
+input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;padding:14px 20px}
+.toggle,.switch button{border:0;background:none;color:#7fd4fa;font-weight:600;padding:0 18px}
+.switch button{padding:0}
+small{color:#ffd0d0}
+.submit{width:100%;border:0;border-radius:14px;padding:16px;margin-top:6px;background:linear-gradient(90deg,#fff,#dcf4ff);color:#1f4a80;font-weight:800}
+.submit:hover{filter:brightness(.95)}
+.submit:disabled{opacity:.6}
+.switch{margin:18px 0}
+footer{border-top:1px solid #ffffff2e;padding-top:14px;font-size:.8rem;color:#cfe0f5}
+button:focus-visible{outline:2px solid #7fd4fa}
+@media(max-width:900px){.auth{grid-template-columns:1fr}.glass{justify-self:center}.robot{width:300px}}

@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% block content %}
+<h1>Create ticket</h1><p>Describe the problem, including when it started and what you have tried.</p>
+<form id="ticketForm" class="tile row g-3" novalidate>
+  <div class="alert alert-danger d-none" data-error="form" role="alert"></div>
+  {% for id, label, type, value in [("customer_name","Customer name","text",account.name), ("email","Email","email",account.email), ("phone","Phone number","tel",""), ("subject","Complaint subject","text","")] %}
+  <div class="col-md-6"><label class="form-label" for="{{ id }}">{{ label }}</label><input class="form-control" id="{{ id }}" name="{{ id }}" type="{{ type }}" value="{{ value }}"><small class="text-danger" data-error="{{ id }}"></small></div>
+  {% endfor %}
+  <div class="col-12"><label class="form-label" for="category">Complaint category</label><select class="form-select" id="category" name="category"><option value="">Choose a category</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select><small class="text-danger" data-error="category"></small></div>
+  <div class="col-12"><label class="form-label" for="description">Complaint description</label><textarea class="form-control" id="description" name="description" rows="5" maxlength="2000"></textarea><small class="text-danger" data-error="description"></small></div>
+  <div class="col-12"><button class="btn btn-teal">Submit ticket</button></div>
+</form>
+{% endblock %}

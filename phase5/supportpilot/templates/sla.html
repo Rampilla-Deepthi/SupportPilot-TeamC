@@ -1,0 +1,12 @@
+{% extends "app_base.html" %}
+{% block content %}
+<h1>SLA monitoring</h1>
+<p class="alert alert-warning">Demo SLA settings: {% for p, h in limits.items() %}{{ p }} within {{ h|round|int }} h{{ ", " if not loop.last }}{% endfor %}. Change them in .env.</p>
+<p>{% for s in ["On track","At risk","Breached","Met"] %}<span class="badge text-bg-secondary me-2">{{ s }}: {{ counts[s] }}</span>{% endfor %}</p>
+<div class="tile table-responsive"><table class="table">
+<tr><th>Ticket</th><th>Priority</th><th>Created (UTC)</th><th>Resolved (UTC)</th><th>Time taken or pending</th><th>SLA status</th></tr>
+{% for t, r in rows %}<tr><td><a href="/tickets/{{ t.id }}">{{ t.code }}</a></td><td>{{ t.priority or "—" }}</td><td>{{ t.created_at.strftime('%d %b %H:%M') }}</td>
+<td>{{ t.resolved_at.strftime('%d %b %H:%M') if t.resolved_at else "Pending" }}</td><td>{{ "%.1f"|format(r.hours) }} h</td>
+<td><span class="badge text-bg-{{ {'Breached':'danger','At risk':'warning','Met':'success'}.get(r.state,'secondary') }}">{{ r.state }}</span></td></tr>
+{% else %}<tr><td colspan="6">No tickets yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}
