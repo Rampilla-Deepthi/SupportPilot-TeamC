@@ -1,0 +1,6 @@
+{% extends "app_base.html" %}
+{% block content %}
+<h1>{{ t.code }}</h1><p>{{ t.status }} · {{ t.category }}</p>
+<article class="tile"><h4>{{ t.subject }}</h4><p style="white-space:pre-wrap">{{ t.description }}</p>
+<p>{{ t.customer_name }}<br>{{ t.email }}<br>{{ t.phone }}</p><p>AI classification and resolution arrive in Phase 3.</p></article>
+{% endblock %}

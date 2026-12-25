@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">{% endblock %}
+{% block body %}
+<main class="auth">
+  <section>
+    <div class="brand"><span class="logo">((ı))</span><div><h1>TelcoAssist</h1><p>POWERED BY SUPPORTPILOT</p></div></div>
+    <img class="robot" src="{{ url_for('static', filename='img/robot.svg') }}" alt="AI support assistant wearing a headset">
+    <h2>Smarter Support.<br><span>Faster Resolution.</span></h2>
+    <p class="lead-text">Experience intelligent telecom support with AI-powered ticket classification, smart resolution suggestions and seamless customer support.</p>
+  </section>
+  <section class="glass" data-mode="{{ mode }}">
+    <h3 id="heading"></h3><p id="sub" class="sub"></p>
+    <div class="tabs"><button type="button" data-tab="login">Login</button><button type="button" data-tab="signup">Sign Up</button></div>
+    <form id="authForm" novalidate>
+      <div class="alert alert-danger d-none" data-error="form" role="alert"></div>
+      {% for id, label, type, auto in [("name","Full Name","text","name"), ("email","Email Address","email","email"), ("password","Password","password","current-password"), ("confirm","Confirm Password","password","new-password")] %}
+      <div class="field {{ 'signup-only' if id in ['name','confirm'] }}">
+        <label for="{{ id }}">{{ label }}</label>
+        <div class="box"><input id="{{ id }}" name="{{ id }}" type="{{ type }}" autocomplete="{{ auto }}">
+        {% if type == "password" %}<button type="button" class="toggle" data-for="{{ id }}">Show</button>{% endif %}</div>
+        <small data-error="{{ id }}" role="alert"></small>
+      </div>
+      {% endfor %}
+      <button class="submit" id="submit"></button>
+    </form>
+    <p class="switch"><span id="ask"></span> <button type="button" id="switchBtn"></button></p>
+    <footer>🔒 Your account is protected<br>© 2026 TelcoAssist · Powered by SupportPilot</footer>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

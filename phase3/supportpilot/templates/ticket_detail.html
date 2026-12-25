@@ -1,0 +1,17 @@
+{% extends "app_base.html" %}
+{% block content %}
+<h1>{{ t.code }}</h1><p>{{ t.status }} · {{ t.category }}</p>
+<article class="tile"><h4>{{ t.subject }}</h4><p style="white-space:pre-wrap">{{ t.description }}</p>
+<p>{{ t.customer_name }}<br>{{ t.email }}<br>{{ t.phone }}</p></article>
+{% if a %}{% set d = a.data %}
+<article class="tile mt-3"><h4>Classification</h4><p>{{ t.predicted_category }} · {{ t.severity }} severity · {{ t.priority }}</p>
+{% for label, value in [("Diagnosis", t.diagnosis_confidence), ("Similarity", d.similarity*100), ("Completeness", d.completeness*100), ("Overall confidence (70% needed)", t.confidence)] %}
+<div>{{ label }}: {{ "%.1f"|format(value) }}%</div><div class="progress mb-2"><div class="progress-bar {{ 'bg-danger' if value < 70 else 'bg-success' }}" style="width:{{ value }}%"></div></div>{% endfor %}
+<ul class="list-unstyled">{% for name, ok in d.checks.items() %}<li>{{ '✔' if ok else '✘' }} {{ name }}</li>{% endfor %}</ul></article>
+<article class="tile mt-3"><h4>{{ d.article or "No matching article" }}</h4>
+{% if t.status == "Escalated" %}<p class="text-danger">Suggested steps, awaiting human review.</p>{% endif %}
+<ol>{% for s in d.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+{% if t.status == "Auto-Resolved" %}<button class="btn btn-outline-danger" data-action="/api/tickets/{{ t.id }}/reopen">Still not fixed</button>{% endif %}</article>
+<article class="tile mt-3"><h4>Agent activity</h4><table class="table">{% for x in d.log %}<tr><td>{{ x.agent }}</td><td>✔ {{ x.status }}</td><td>{{ x.output }}</td></tr>{% endfor %}</table></article>
+{% elif t.status == "New" %}<button class="btn btn-teal mt-3" data-action="/api/tickets/{{ t.id }}/run">Run AI workflow</button>{% endif %}
+{% endblock %}

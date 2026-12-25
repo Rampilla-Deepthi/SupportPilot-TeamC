@@ -1,0 +1,52 @@
+{
+ "Network Connectivity": {
+  "title": "Restoring mobile network coverage",
+  "steps": [
+   "Toggle airplane mode on for 30 seconds, then off.",
+   "Restart the phone and reseat the SIM.",
+   "Set network selection to automatic.",
+   "Reset network settings (saved Wi-Fi passwords are erased).",
+   "Test the SIM in another phone and note your location if it still fails."
+  ]
+ },
+ "Call Drops": {
+  "title": "Fixing frequent call drops",
+  "steps": [
+   "Restart the phone and install system updates.",
+   "Enable VoLTE or Wi-Fi calling if your plan supports it.",
+   "Move near a window or outdoors and test a call.",
+   "Set network mode to 4G/5G automatic.",
+   "Note the time and place of dropped calls for a tower check."
+  ]
+ },
+ "Slow Internet": {
+  "title": "Improving slow internet speed",
+  "steps": [
+   "Check that your data limit is not used up.",
+   "Restart the router or phone.",
+   "Run a speed test near the router, wired if possible.",
+   "Disconnect unused devices and pause large downloads.",
+   "Check cables, or the APN settings for mobile data."
+  ]
+ },
+ "Billing and Recharge": {
+  "title": "Resolving failed recharge and billing issues",
+  "steps": [
+   "Note the transaction ID, amount and time.",
+   "Restart the phone and check balance and validity in the operator app.",
+   "Do not recharge again while the payment is pending.",
+   "Wait for your bank or operator's stated reversal period.",
+   "Share the transaction ID with billing support if not credited or refunded."
+  ]
+ },
+ "SIM Activation": {
+  "title": "Completing SIM activation",
+  "steps": [
+   "Confirm that KYC verification is approved.",
+   "Insert the SIM and restart the phone.",
+   "Follow the operator's verification call or SMS steps.",
+   "Set network selection to automatic.",
+   "If still inactive after the stated activation time, visit a store with ID."
+  ]
+ }
+}

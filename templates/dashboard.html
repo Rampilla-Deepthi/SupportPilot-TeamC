@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<p>{% for status, n in counts.items() %}<span class="badge text-bg-secondary me-2">{{ status }}: {{ n }}</span>{% endfor %}</p>
+<div class="row g-4 mb-4">{% for c in charts %}<div class="col-xl-6"><div class="tile"><h4>{{ c.title }}</h4><div style="height:260px"><canvas data-chart='{{ c|tojson }}' role="img" aria-label="{{ c.title }}"></canvas></div></div></div>{% endfor %}</div>
+<div class="tile table-responsive"><h4>Recent activity</h4><table class="table">
+<tr><th>Ticket</th><th>Complaint</th><th>Agent workflow</th><th>Status</th></tr>
+{% for t, a in activity %}<tr><td class="text-nowrap"><a href="/tickets/{{ t.id }}">{{ t.code }}</a>{% if t.is_demo %} <span class="badge text-bg-info">Demo</span>{% endif %}</td><td>{{ t.subject }}</td>
+<td>{% if a %}{% for x in a.data.log %}<span title="{{ x.agent }}: {{ x.output }}">✔</span>{% endfor %} {{ a.data.log|length }} agents completed{% else %}Not run{% endif %}</td><td>{{ t.status }}</td></tr>
+{% else %}<tr><td colspan="4">No tickets yet.</td></tr>{% endfor %}</table></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const colors = { "Auto-Resolved": "#3f8f68", "Resolved": "#2f6f9f", "Escalated": "#c4555f", "In Progress": "#d99a2b", "New": "#8a96a8" };
+document.querySelectorAll("[data-chart]").forEach((el) => {
+  const c = JSON.parse(el.dataset.chart);
+  const pie = c.type === "pie";
+  new Chart(el, { type: c.type,
+    data: { labels: c.labels, datasets: [{ label: "Tickets", data: c.values, borderColor: pie ? "#fff" : "#3b7b8b",
+      backgroundColor: pie ? c.labels.map((l) => colors[l]) : "#3b7b8b" }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: pie, position: "right" } },
+      scales: pie ? {} : { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+});
+</script>
+{% endblock %}

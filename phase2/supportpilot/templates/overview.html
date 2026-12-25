@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="head"><div><span class="kicker">TELECOM CUSTOMER OPERATIONS</span><h1>Support overview</h1>
+<p>Monitor customer complaints, classification outcomes and support activity.</p></div>
+<a class="btn btn-teal" href="/tickets/new">+ Create ticket</a></div>
+<section class="banner">
+  <div><span class="kicker">✦ AI-POWERED SUPPORT</span><h2>One workspace for every customer issue.</h2>
+  <p>Classify telecom complaints, identify urgency and keep ticket handling visible from intake to resolution.</p>
+  <a href="/tickets">View ticket queue →</a></div>
+  <span class="rings" aria-hidden="true"><i class="bi bi-broadcast-pin"></i></span>
+</section>
+<span class="kicker">INTELLIGENT SUPPORT</span><h3>AI Capabilities</h3>
+<div class="row g-4 mb-4">
+  {% for icon, name, text in [("journal-richtext","RAG Knowledge Assistant","Retrieve relevant telecom knowledge articles and generate AI-powered troubleshooting resolutions."), ("diagram-3","Multi-Agent Workflow","Run five AI agents for diagnosis, knowledge retrieval, resolution generation, validation and escalation.")] %}
+  <div class="col-lg-6"><article class="tile"><i class="bi bi-{{ icon }} icon"></i><h4>{{ name }}</h4><p>{{ text }}</p>
+  <p class="text-warning-emphasis">Coming in Phase 3</p><a href="/tickets">Choose a ticket →</a></article></div>
+  {% endfor %}
+</div>
+<div class="row g-4">
+  {% for label, value, icon in metrics %}
+  <div class="col-sm-6 col-xl-3"><article class="tile metric {{ 'critical' if 'P1' in label or 'Escalated' in label }}"><span>{{ label }}</span><i class="bi bi-{{ icon }}"></i><strong>{{ value }}</strong></article></div>
+  {% endfor %}
+</div>
+{% endblock %}
